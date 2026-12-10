@@ -2,7 +2,9 @@
 
 Automated tests cover the settings, the injection handshake and the hook's label
 path on a fake layer tree. They cannot see what Mission Control paints. Run this
-checklist before a release and after any change to `spaces-renamer/spacesRenamer.m`.
+checklist before a release and after any change to the hook sources under
+`spaces-renamer/` (`spacesRenamer.m`, `SRSpacesBarHook.m`, `SRDesktopNumbering.m`,
+`SRMonitors.m`).
 
 ## Setup
 

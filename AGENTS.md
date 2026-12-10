@@ -75,6 +75,14 @@ version, is the constraint.
   - Reads the `com.apple.dock` preference domain
     (`SpacesRenamerNames`/`SpacesRenamerMonitors`); macOS 27 `WindowManager`
     `SpacesBar` path; `SpacesRenamerPlugin` status marker.
+- `spaces-renamer/SRMonitors.{h,m}`
+  - `Monitor` model and `parseMonitorsFromRaw` (published layout plus names).
+- `spaces-renamer/SRDesktopNumbering.{h,m}`
+  - Desktop-number parsing and per-display/across resolution (`SRSpaceForDesktopNumber`).
+- `spaces-renamer/SRSpacesBarHook.m`
+  - macOS 27 `WindowManager` SpacesBar label apply/retry and names-changed notify.
+- `spaces-renamer/SRHookInternal.h`
+  - Shared seam between `spacesRenamer.m` and `SRSpacesBarHook.m` (snapshot, keys, `SRLog`).
 - `spaces-renamer/ZKSwizzle.{h,m}`
   - Objective-C runtime swizzling support.
 - `injection/`

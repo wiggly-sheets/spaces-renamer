@@ -70,7 +70,7 @@ static void testRemovingNameRestoresDefaultLabel(void) {
 static void testKVOTracksDockLabelAndForwardsUnknownContexts(void) {
   _SRECTextLayer *textLayer = [_SRECTextLayer layer];
   textLayer.string = @"Desktop 1";
-  assign(textLayer, &OVERRIDDEN_STRING, @"Code");
+  srAssign(textLayer, &OVERRIDDEN_STRING, @"Code");
 
   textLayer.string = @"Desktop 2";
   [textLayer observeValueForKeyPath:@"propertiesChanged"

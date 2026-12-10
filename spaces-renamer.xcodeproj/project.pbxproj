@@ -12,6 +12,9 @@
 		A90000E20000000000000001 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000F20000000000000001 /* AppModel.swift */; };
 		C398D84715BD8B0700543187 /* spacesRenamer.m in Sources */ = {isa = PBXBuildFile; fileRef = C398D84615BD8B0700543187 /* spacesRenamer.m */; };
 		FBAE21EE1CFCCA4F007E5A8E /* ZKSwizzle.m in Sources */ = {isa = PBXBuildFile; fileRef = FBAE21ED1CFCCA4F007E5A8E /* ZKSwizzle.m */; };
+		5B00000000000000000000A3 /* SRMonitors.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B00000000000000000000A2 /* SRMonitors.m */; };
+		5B00000000000000000000B3 /* SRDesktopNumbering.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B00000000000000000000B2 /* SRDesktopNumbering.m */; };
+		5B00000000000000000000C3 /* SRSpacesBarHook.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B00000000000000000000C2 /* SRSpacesBarHook.m */; };
 		A90000010000000000000001 /* PreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000110000000000000001 /* PreferencesStore.swift */; };
 		A90000020000000000000001 /* SpaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000120000000000000001 /* SpaceStore.swift */; };
 		A90000030000000000000001 /* RenamerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000130000000000000001 /* RenamerView.swift */; };
@@ -45,6 +48,12 @@
 		C398D84615BD8B0700543187 /* spacesRenamer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = spacesRenamer.m; path = "spaces-renamer/spacesRenamer.m"; sourceTree = "<group>"; };
 		FBAE21EC1CFCCA4F007E5A8E /* ZKSwizzle.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ZKSwizzle.h; path = "spaces-renamer/ZKSwizzle.h"; sourceTree = "<group>"; };
 		FBAE21ED1CFCCA4F007E5A8E /* ZKSwizzle.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ZKSwizzle.m; path = "spaces-renamer/ZKSwizzle.m"; sourceTree = "<group>"; };
+		5B00000000000000000000A1 /* SRMonitors.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SRMonitors.h; path = "spaces-renamer/SRMonitors.h"; sourceTree = "<group>"; };
+		5B00000000000000000000A2 /* SRMonitors.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SRMonitors.m; path = "spaces-renamer/SRMonitors.m"; sourceTree = "<group>"; };
+		5B00000000000000000000B1 /* SRDesktopNumbering.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SRDesktopNumbering.h; path = "spaces-renamer/SRDesktopNumbering.h"; sourceTree = "<group>"; };
+		5B00000000000000000000B2 /* SRDesktopNumbering.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SRDesktopNumbering.m; path = "spaces-renamer/SRDesktopNumbering.m"; sourceTree = "<group>"; };
+		5B00000000000000000000C1 /* SRHookInternal.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SRHookInternal.h; path = "spaces-renamer/SRHookInternal.h"; sourceTree = "<group>"; };
+		5B00000000000000000000C2 /* SRSpacesBarHook.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SRSpacesBarHook.m; path = "spaces-renamer/SRSpacesBarHook.m"; sourceTree = "<group>"; };
 		A90000110000000000000001 /* PreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesStore.swift; sourceTree = "<group>"; };
 		A90000120000000000000001 /* SpaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceStore.swift; sourceTree = "<group>"; };
 		A90000130000000000000001 /* RenamerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenamerView.swift; sourceTree = "<group>"; };
@@ -101,6 +110,12 @@
 				FBAE21EC1CFCCA4F007E5A8E /* ZKSwizzle.h */,
 				FBAE21ED1CFCCA4F007E5A8E /* ZKSwizzle.m */,
 				C398D84615BD8B0700543187 /* spacesRenamer.m */,
+				5B00000000000000000000C1 /* SRHookInternal.h */,
+				5B00000000000000000000C2 /* SRSpacesBarHook.m */,
+				5B00000000000000000000A1 /* SRMonitors.h */,
+				5B00000000000000000000A2 /* SRMonitors.m */,
+				5B00000000000000000000B1 /* SRDesktopNumbering.h */,
+				5B00000000000000000000B2 /* SRDesktopNumbering.m */,
 			);
 			name = "Dock Injection Bundle";
 			sourceTree = "<group>";
@@ -213,6 +228,9 @@
 			files = (
 				C398D84715BD8B0700543187 /* spacesRenamer.m in Sources */,
 				FBAE21EE1CFCCA4F007E5A8E /* ZKSwizzle.m in Sources */,
+				5B00000000000000000000A3 /* SRMonitors.m in Sources */,
+				5B00000000000000000000B3 /* SRDesktopNumbering.m in Sources */,
+				5B00000000000000000000C3 /* SRSpacesBarHook.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

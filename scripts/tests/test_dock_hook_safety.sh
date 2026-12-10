@@ -23,10 +23,19 @@ COMMON=(
 	-framework CoreText
 )
 
+# The dylib is split over several translation units; the tests link the ones
+# that install no swizzles. spacesRenamer.m is imported by each test file (with
+# its swizzles stubbed or real), so it must not be compiled here.
+SOURCES=(
+	"$ROOT/spaces-renamer/SRMonitors.m"
+	"$ROOT/spaces-renamer/SRDesktopNumbering.m"
+	"$ROOT/spaces-renamer/SRSpacesBarHook.m"
+)
+
 # Static regression tests: swizzles are replaced with no-ops so the harness
 # only exercises the helper functions directly.
 xcrun clang "${COMMON[@]}" \
-	"$ROOT/spaces-renamer/tests/DockHookSafetyRegression.m" \
+	"$ROOT/spaces-renamer/tests/DockHookSafetyRegression.m" "${SOURCES[@]}" \
 	-o "$TMP/DockHookSafetyRegression"
 "$TMP/DockHookSafetyRegression"
 
@@ -39,6 +48,6 @@ xcrun clang "${COMMON[@]}" \
 # zero-sized fake tree never satisfies.
 xcrun clang "${COMMON[@]}" \
 	-DSPACES_RENAMER_TESTING=1 \
-	"$ROOT/spaces-renamer/tests/DockHookSafetyIntegration.m" \
+	"$ROOT/spaces-renamer/tests/DockHookSafetyIntegration.m" "${SOURCES[@]}" \
 	-o "$TMP/DockHookSafetyIntegration"
 SPACES_RENAMER_DOMAIN="$DOMAIN" "$TMP/DockHookSafetyIntegration"

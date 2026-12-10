@@ -5,7 +5,7 @@
 #import <CoreText/CoreText.h>
 #import <Cocoa/Cocoa.h>
 
-// Integration test for the macOS 27 Spaces-bar hook in spacesRenamer.m.
+// Integration test for the macOS 27 Spaces-bar hook in SRSpacesBarHook.m.
 //
 // This file installs the real ZKSwizzle hooks (ZKSwizzle.m is imported below,
 // so ZKSwizzle.h emits its real macros) and drives the actual CALayer hot
@@ -71,7 +71,7 @@ static void publishNamesSnapshot(void) {
 // the CATextLayer setString: swizzle normally sets. Mimic that here so the
 // test does not depend on the setString: path.
 static void rememberDesktopTitle(CATextLayer *label, NSString *title) {
-  assign(label, &ORIGINAL_STRING, title);
+  srAssign(label, &ORIGINAL_STRING, title);
 }
 
 static void testSetBoundsPublishesSpacesBarNames(void) {
@@ -143,10 +143,18 @@ static NSArray<Monitor *> *twoDisplayMonitors(void) {
   return parseMonitorsFromRaw(names, raw);
 }
 
-static void publishSpans(BOOL spans) {
-  NSString *domain = testDomain();
-  CFPreferencesSetAppValue((CFStringRef)kSpansKey, (CFPropertyListRef)@(spans), (CFStringRef)domain);
-  CFPreferencesAppSynchronize((CFStringRef)domain);
+// A display whose first desktop sits behind a full-screen app space: a full-screen space has
+// another type and must not be counted as a desktop.
+static NSArray<Monitor *> *appSpaceMonitors(void) {
+  NSArray *raw = @[
+    @{ @"Display Identifier": @"Main",
+       @"Current Space": @{ @"uuid": @"a1" },
+       @"Spaces": @[ @{ @"uuid": @"a1", @"type": @0 },
+                     @{ @"uuid": @"app", @"type": @4 },
+                     @{ @"uuid": @"a2", @"type": @0 } ] }
+  ];
+  NSDictionary *names = @{ @"a1": @"A1", @"app": @"Safari", @"a2": @"A2" };
+  return parseMonitorsFromRaw(names, raw);
 }
 
 static void testDesktopNumbering(void) {
@@ -154,36 +162,70 @@ static void testDesktopNumbering(void) {
   require(monitors.count == 2, @"the fixture must parse two displays");
   Monitor *first = monitors[0];
   Monitor *second = monitors[1];
-  BOOL undecided = NO;
 
-  // Without evidence the second display's numbering is unknown, so the hook
-  // must not guess and show a name on the wrong Space.
-  [numberedAcross release];
-  numberedAcross = nil;
-  publishSpans(NO);
-  require(spaceForDesktopNumber(monitors, second, 2, &undecided) == nil && undecided,
-          @"an unknown numbering must be reported as undecided");
-
-  // "Desktop 1" on a later display proves the desktops restart per display.
-  NSDictionary *space = spaceForDesktopNumber(monitors, second, 1, &undecided);
-  require([space[@"name"] isEqual:@"B1"] && !undecided,
-          @"desktop 1 on a later display is that display's first desktop");
-
-  // A number above the display's own count proves numbering continues across.
-  space = spaceForDesktopNumber(monitors, second, 3, &undecided);
-  require([space[@"name"] isEqual:@"B1"] && !undecided,
-          @"a desktop number past the second display's count is numbered across");
-
-  // When macOS numbers every desktop across displays, the offsets are known.
-  [numberedAcross release];
-  numberedAcross = nil;
-  publishSpans(YES);
-  space = spaceForDesktopNumber(monitors, second, 3, &undecided);
-  require([space[@"name"] isEqual:@"B1"] && !undecided,
+  // Shared Spaces: every desktop is numbered across the displays.
+  require(SRDesktopNumberingForMonitor(monitors, second, YES, @[]) == SRDesktopNumberingAcross,
+          @"spans-displays numbers a later display across");
+  NSDictionary *space = SRSpaceForDesktopNumber(monitors, second, 3, SRDesktopNumberingAcross);
+  require([space[@"name"] isEqual:@"B1"],
           @"shared Spaces map desktop 3 to the second display's first desktop");
-  space = spaceForDesktopNumber(monitors, first, 2, &undecided);
+  space = SRSpaceForDesktopNumber(monitors, first, 2, SRDesktopNumberingAcross);
   require([space[@"name"] isEqual:@"A2"],
           @"shared Spaces keep the first display's desktop order");
+  // Across numbering is bounded to this display's slice of the shared numbering: the last
+  // in-range number still resolves, and a number past it must not name another Space.
+  space = SRSpaceForDesktopNumber(monitors, second, 4, SRDesktopNumberingAcross);
+  require([space[@"name"] isEqual:@"B2"],
+          @"the last in-range across number resolves on the second display");
+  require(SRSpaceForDesktopNumber(monitors, second, 5, SRDesktopNumberingAcross) == nil,
+          @"a number past this display's across range resolves to nothing");
+
+  // Without spans, "Desktop 1" on a later display proves the desktops restart per display.
+  require(SRDesktopNumberingForMonitor(monitors, second, NO, @[ @1, @2 ]) == SRDesktopNumberingPerDisplay,
+          @"a label reading Desktop 1 proves per-display numbering");
+  space = SRSpaceForDesktopNumber(monitors, second, 2, SRDesktopNumberingPerDisplay);
+  require([space[@"name"] isEqual:@"B2"],
+          @"per-display numbering keeps each display's own desktops");
+
+  // A number past the display's own desktop count proves numbering continues across.
+  require(SRDesktopNumberingForMonitor(monitors, second, NO, @[ @3 ]) == SRDesktopNumberingAcross,
+          @"a number past the display's desktop count proves numbering across");
+  space = SRSpaceForDesktopNumber(monitors, second, 3, SRDesktopNumberingAcross);
+  require([space[@"name"] isEqual:@"B1"],
+          @"a number past the second display's count maps across the displays");
+
+  // The first display has no desktops before it, so both readings agree and no evidence is
+  // needed. An ambiguous later display must not be guessed, and a label that will be renamed is
+  // hidden while it waits.
+  require(SRDesktopNumberingForMonitor(monitors, first, NO, @[]) == SRDesktopNumberingPerDisplay,
+          @"the first display resolves without label evidence");
+  require(SRDesktopNumberingForMonitor(monitors, second, NO, @[ @2 ]) == SRDesktopNumberingUnknown,
+          @"an ambiguous later display stays unknown");
+  require(SRDesktopNumberHasName(monitors, second, 2),
+          @"an unknown numbering still knows desktop 2 carries a name, so its label is hidden");
+  require(SRSpaceForDesktopNumber(monitors, second, 2, SRDesktopNumberingUnknown) == nil,
+          @"an unknown numbering never resolves to a Space");
+
+  // Out of range: the number the display does not have.
+  require(SRSpaceForDesktopNumber(monitors, second, 9, SRDesktopNumberingPerDisplay) == nil,
+          @"a nonexistent desktop number resolves to nothing");
+
+  // Full-screen app spaces are not desktops, so they take no number.
+  NSArray<Monitor *> *withAppSpace = appSpaceMonitors();
+  require(SRDesktopNumberFromTitle(@"Safari", @"Desktop") == 0,
+          @"a full-screen app label carries no desktop number");
+  space = SRSpaceForDesktopNumber(withAppSpace, withAppSpace[0], 2, SRDesktopNumberingPerDisplay);
+  require([space[@"name"] isEqual:@"A2"],
+          @"a full-screen app space is not counted as a desktop");
+
+  // The localized word WindowManager draws is learned, so a single-desktop display still reads
+  // as desktop 1.
+  require(SRDesktopNumberFromTitle(@"Desktop 3", @"Desktop") == 3,
+          @"a numbered title reports its number");
+  require(SRDesktopNumberFromTitle(@"Desktop", @"Desktop") == 1,
+          @"the bare desktop word is desktop 1");
+  require(SRDesktopNumberFromTitle(@"Schreibtisch 2", @"Schreibtisch") == 2,
+          @"the learned localized word is used");
 }
 
 int main(void) {
