@@ -13,6 +13,7 @@ COMMON=(
 	-fmodules
 	-fmodules-cache-path="$TMP/ModuleCache"
 	-fno-objc-arc
+	-DDEBUG=1
 	-Wall
 	-Wextra
 	-Wno-unused-function

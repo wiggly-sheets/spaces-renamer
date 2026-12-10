@@ -75,11 +75,19 @@ static NSString *displayUUIDForLabel(CATextLayer *label) {
 // The names entry for a display. CGSCopyManagedDisplaySpaces reports the display either by
 // UUID or as "Main" (the main display); accept both spellings.
 static Monitor *monitorForDisplayUUID(NSArray<Monitor *> *names, NSString *displayUUID) {
+#if DEBUG
+  dispatch_assert_queue(dispatch_get_main_queue());
+#endif
   if (!displayUUID) {
     return nil;
   }
   // CGMainDisplayID is constant for the life of the process, so its UUID is computed once;
   // the CFCreate result is kept for that lifetime rather than autoreleased.
+  // Every caller runs on the main queue/thread (the swizzled CALayer paths and the notify
+  // block dispatched to the main queue), so the unsynchronized static below is safe.
+  // Retry-on-nil is deliberate: CGDisplayCreateUUIDFromDisplayID can fail transiently, and
+  // dispatch_once would cache that failure for the life of the process. Do not convert this
+  // to dispatch_once.
   static NSString *mainUUID = nil;
   if (mainUUID == nil) {
     CFUUIDRef main = CGDisplayCreateUUIDFromDisplayID(CGMainDisplayID());
