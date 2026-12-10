@@ -4,6 +4,7 @@
 
 ### Added
 
+- An opt-in setting names empty Spaces "Empty" in the generated naming modes instead of showing "Desktop N". It is also available as `show_empty_spaces` in the config file.
 - Desktop numbers now map correctly across multiple displays, and visible Space labels refresh when names change without switching Spaces.
 
 ### Fixed
