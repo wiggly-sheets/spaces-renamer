@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Desktop numbers now map correctly across multiple displays, and visible Space labels refresh when names change without switching Spaces.
+
+### Fixed
+
+- Injection now treats a payload left by another version as stale and reinjects the current hook instead of trusting the running one.
+
 ## [2.0.0] - 2026-11-22
 
 ### Added
