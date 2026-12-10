@@ -20,6 +20,7 @@ final class ConfigFile: ObservableObject {
     var showMenuBarIcon: Bool?
     var menuBarDisplayMode: MenuBarDisplayMode?
     var showDuplicateApplications: Bool?
+    var showEmptySpaces: Bool?
     var hotkey: HotkeyPreference?
     var loginItemEnabled: Bool?
     var activeProfileID: UUID?
@@ -55,6 +56,7 @@ final class ConfigFile: ObservableObject {
         showMenuBarIcon: settings.showMenuBarIcon,
         menuBarDisplayMode: settings.menuBarDisplayMode,
         showDuplicateApplications: settings.showDuplicateApplications,
+        showEmptySpaces: settings.showEmptySpaces,
         hotkey: settings.hotkey,
         activeProfileID: settings.activeProfileID,
         namesByProfileID: namesByProfileID
@@ -91,6 +93,8 @@ final class ConfigFile: ObservableObject {
         }
       case "show_duplicate_apps":
         result.showDuplicateApplications = value.boolValue
+      case "show_empty_spaces":
+        result.showEmptySpaces = value.boolValue
       case "hotkey_key":
         if let i = value.intValue {
           do {
@@ -167,6 +171,7 @@ final class ConfigFile: ObservableObject {
     # show_menu_bar = true
     # menu_bar_display = "icon"
     # show_duplicate_apps = false
+    # show_empty_spaces = false
     # hotkey_key = 15
     # hotkey_ctrl = true
     # hotkey_opt = true

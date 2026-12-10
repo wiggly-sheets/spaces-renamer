@@ -5,7 +5,8 @@ final class NameFormattingTests: XCTestCase {
   private func space(
     _ id: String,
     appNames: [String] = [],
-    yabaiLabel: String? = nil
+    yabaiLabel: String? = nil,
+    hasWindows: Bool? = nil
   ) -> ManagedSpace {
     ManagedSpace(
       id: id,
@@ -13,7 +14,8 @@ final class NameFormattingTests: XCTestCase {
       index: 1,
       isCurrent: true,
       appNames: appNames,
-      yabaiLabel: yabaiLabel
+      yabaiLabel: yabaiLabel,
+      hasWindows: hasWindows
     )
   }
 
@@ -23,9 +25,16 @@ final class NameFormattingTests: XCTestCase {
 
   private func generated(
     _ spaces: [ManagedSpace],
-    mode: NamingMode
+    mode: NamingMode,
+    showsEmptySpaces: Bool = false,
+    namedSpaceIDs: Set<String> = []
   ) -> [String: String] {
-    PreferencesStore.generatedNames(from: snapshot(spaces), namingMode: mode)
+    PreferencesStore.generatedNames(
+      from: snapshot(spaces),
+      namingMode: mode,
+      showsEmptySpaces: showsEmptySpaces,
+      namedSpaceIDs: namedSpaceIDs
+    )
   }
 
   func testManualModeGeneratesNothing() {
@@ -73,6 +82,78 @@ final class NameFormattingTests: XCTestCase {
     let names = generated(
       [space("s1", yabaiLabel: nil), space("s2", yabaiLabel: "")],
       mode: .yabaiLabels
+    )
+    XCTAssertTrue(names.isEmpty)
+  }
+
+  func testEmptySpaceNamedEmptyWhenEnabled() {
+    let names = generated(
+      [space("s1", hasWindows: false)],
+      mode: .applications,
+      showsEmptySpaces: true
+    )
+    XCTAssertEqual(names, ["s1": "Empty"])
+  }
+
+  func testEmptySpaceStaysUnnamedWhenDisabled() {
+    let names = generated(
+      [space("s1", hasWindows: false)],
+      mode: .applications
+    )
+    XCTAssertTrue(names.isEmpty)
+  }
+
+  func testUnknownWindowStateNeverNamesEmpty() {
+    let names = generated(
+      [space("s1", hasWindows: nil)],
+      mode: .applications,
+      showsEmptySpaces: true
+    )
+    XCTAssertTrue(names.isEmpty)
+  }
+
+  func testProfileNameWinsOverEmpty() {
+    let names = generated(
+      [space("s1", hasWindows: false)],
+      mode: .applications,
+      showsEmptySpaces: true,
+      namedSpaceIDs: ["s1"]
+    )
+    XCTAssertTrue(names.isEmpty)
+  }
+
+  func testUnlabeledEmptySpaceNamedEmptyInLabelsMode() {
+    let names = generated(
+      [space("s1", yabaiLabel: nil, hasWindows: false)],
+      mode: .yabaiLabels,
+      showsEmptySpaces: true
+    )
+    XCTAssertEqual(names, ["s1": "Empty"])
+  }
+
+  func testSpaceWithWindowsIsNotNamedEmptyInLabelsMode() {
+    let names = generated(
+      [space("s1", hasWindows: true)],
+      mode: .yabaiLabels,
+      showsEmptySpaces: true
+    )
+    XCTAssertTrue(names.isEmpty)
+  }
+
+  func testLabelWinsOverEmpty() {
+    let names = generated(
+      [space("s1", yabaiLabel: "Work", hasWindows: false)],
+      mode: .yabaiLabels,
+      showsEmptySpaces: true
+    )
+    XCTAssertEqual(names, ["s1": "Work"])
+  }
+
+  func testDockOnlySpaceIsNotEmpty() {
+    let names = generated(
+      [space("s1", hasWindows: true)],
+      mode: .applications,
+      showsEmptySpaces: true
     )
     XCTAssertTrue(names.isEmpty)
   }

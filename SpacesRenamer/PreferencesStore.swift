@@ -83,6 +83,7 @@ private struct StoredPreferences: Codable {
   var showMenuBarIcon: Bool?
   var menuBarDisplayMode: MenuBarDisplayMode?
   var showDuplicateApplications: Bool?
+  var showEmptySpaces: Bool?
   var showSpaceChangeHUD: Bool?
   var automaticInjectionEnabled: Bool?
   var injectionConsentGranted: Bool?
@@ -98,6 +99,7 @@ final class PreferencesStore {
   private(set) var showMenuBarIcon: Bool
   private(set) var menuBarDisplayMode: MenuBarDisplayMode
   private(set) var showDuplicateApplications: Bool
+  private(set) var showEmptySpaces: Bool
   private(set) var showSpaceChangeHUD: Bool
   private(set) var automaticInjectionEnabled: Bool
   private(set) var injectionConsentGranted: Bool?
@@ -145,6 +147,7 @@ final class PreferencesStore {
       showMenuBarIcon = stored.showMenuBarIcon ?? true
       menuBarDisplayMode = stored.menuBarDisplayMode ?? .icon
       showDuplicateApplications = stored.showDuplicateApplications ?? false
+      showEmptySpaces = stored.showEmptySpaces ?? false
       showSpaceChangeHUD = stored.showSpaceChangeHUD ?? true
       automaticInjectionEnabled = stored.automaticInjectionEnabled ?? false
       injectionConsentGranted = stored.injectionConsentGranted
@@ -158,6 +161,7 @@ final class PreferencesStore {
       showMenuBarIcon = true
       menuBarDisplayMode = .icon
       showDuplicateApplications = false
+      showEmptySpaces = false
       showSpaceChangeHUD = true
       automaticInjectionEnabled = false
       injectionConsentGranted = nil
@@ -249,6 +253,11 @@ final class PreferencesStore {
     persistAndNotify()
   }
 
+  func setShowEmptySpaces(_ enabled: Bool) {
+    showEmptySpaces = enabled
+    persistAndNotify()
+  }
+
   func setShowSpaceChangeHUD(_ enabled: Bool) {
     showSpaceChangeHUD = enabled
     persistAndNotify()
@@ -273,21 +282,12 @@ final class PreferencesStore {
       }
       return
     }
-    var generated: [String: String] = [:]
-    for space in snapshot.flatMap(\.spaces) {
-      let generatedName: String
-      switch namingMode {
-      case .manual:
-        continue
-      case .applications:
-        guard !space.appNames.isEmpty else { continue }
-        generatedName = space.appNames.prefix(3).joined(separator: " · ")
-      case .yabaiLabels:
-        guard let label = space.yabaiLabel, !label.isEmpty else { continue }
-        generatedName = label
-      }
-      generated[space.id] = generatedName
-    }
+    let generated = Self.generatedNames(
+      from: snapshot,
+      namingMode: namingMode,
+      showsEmptySpaces: showEmptySpaces,
+      namedSpaceIDs: Set(activeProfile.names.keys)
+    )
     guard generated != lastGeneratedNames else { return }
     lastGeneratedNames = generated
     persistAndNotify()
@@ -295,25 +295,34 @@ final class PreferencesStore {
 
   /// Pure formatting: maps a Space snapshot to generated names for the given
   /// naming mode. Manual returns nothing; generated names are never written
-  /// for manual mode (callers must consult `name(for:)` instead).
+  /// for manual mode (callers must consult `name(for:)` instead). With
+  /// `showsEmptySpaces`, a Space that has no standard user windows and no
+  /// profile name is named "Empty" instead of falling back to "Desktop N".
   nonisolated static func generatedNames(
     from snapshot: [DisplaySpaces],
-    namingMode: NamingMode
+    namingMode: NamingMode,
+    showsEmptySpaces: Bool = false,
+    namedSpaceIDs: Set<String> = []
   ) -> [String: String] {
     var generated: [String: String] = [:]
     for space in snapshot.flatMap(\.spaces) {
-      let generatedName: String
       switch namingMode {
       case .manual:
         continue
       case .applications:
-        guard !space.appNames.isEmpty else { continue }
-        generatedName = space.appNames.prefix(3).joined(separator: " · ")
+        if !space.appNames.isEmpty {
+          generated[space.id] = space.appNames.prefix(3).joined(separator: " · ")
+          continue
+        }
       case .yabaiLabels:
-        guard let label = space.yabaiLabel, !label.isEmpty else { continue }
-        generatedName = label
+        if let label = space.yabaiLabel, !label.isEmpty {
+          generated[space.id] = label
+          continue
+        }
       }
-      generated[space.id] = generatedName
+      if showsEmptySpaces, space.hasWindows == false, !namedSpaceIDs.contains(space.id) {
+        generated[space.id] = "Empty"
+      }
     }
     return generated
   }
@@ -328,6 +337,7 @@ final class PreferencesStore {
     showMenuBarIcon configuredShowMenuBarIcon: Bool?,
     menuBarDisplayMode configuredMenuBarDisplayMode: MenuBarDisplayMode?,
     showDuplicateApplications configuredShowDuplicateApplications: Bool?,
+    showEmptySpaces configuredShowEmptySpaces: Bool?,
     hotkey configuredHotkey: HotkeyPreference?,
     activeProfileID configuredActiveProfileID: UUID?,
     namesByProfileID: [UUID: [String: String]]
@@ -349,6 +359,10 @@ final class PreferencesStore {
     if let configuredShowDuplicateApplications,
        configuredShowDuplicateApplications != showDuplicateApplications {
       showDuplicateApplications = configuredShowDuplicateApplications
+      changed = true
+    }
+    if let configuredShowEmptySpaces, configuredShowEmptySpaces != showEmptySpaces {
+      showEmptySpaces = configuredShowEmptySpaces
       changed = true
     }
     if let configuredHotkey, configuredHotkey != hotkey {
@@ -438,6 +452,7 @@ final class PreferencesStore {
       showMenuBarIcon: showMenuBarIcon,
       menuBarDisplayMode: menuBarDisplayMode,
       showDuplicateApplications: showDuplicateApplications,
+      showEmptySpaces: showEmptySpaces,
       showSpaceChangeHUD: showSpaceChangeHUD,
       automaticInjectionEnabled: automaticInjectionEnabled,
       injectionConsentGranted: injectionConsentGranted

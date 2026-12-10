@@ -128,6 +128,17 @@ final class SpaceStoreTests: XCTestCase {
     )
   }
 
+  func testDockWindowMarksSpaceOccupiedButIsExcludedFromApplications() {
+    let windows = [makeWindow(id: 1, app: "Dock")]
+    let grouped = SpaceStore.windowsByManagedSpace(
+      windowsJSON: windowsJSON(windows),
+      spaceIndexToID: [1: 100],
+      showDuplicateApplications: false
+    )
+    XCTAssertEqual(grouped?.applications, [Int: [String]]())
+    XCTAssertEqual(grouped?.occupied, Set([100]))
+  }
+
   func testUndecodableWindowsJSONReturnsNil() {
     let result = SpaceStore.applicationsByManagedSpace(
       windowsJSON: Data("not json".utf8),

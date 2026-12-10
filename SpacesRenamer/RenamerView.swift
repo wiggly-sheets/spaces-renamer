@@ -99,8 +99,11 @@ struct RenamerView: View {
     .onAppear {
       spaces.refresh(
         for: preferences.namingMode,
-        showDuplicateApplications: preferences.showDuplicateApplications
-      )
+        showDuplicateApplications: preferences.showDuplicateApplications,
+        showEmptySpaces: preferences.showEmptySpaces
+      ) {
+        preferences.applyGeneratedNames(from: spaces.snapshot)
+      }
     }
   }
 

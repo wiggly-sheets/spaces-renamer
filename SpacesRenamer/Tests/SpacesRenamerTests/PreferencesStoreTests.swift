@@ -51,6 +51,7 @@ final class PreferencesStoreTests: XCTestCase {
     XCTAssertTrue(store.showMenuBarIcon)
     XCTAssertEqual(store.menuBarDisplayMode, .icon)
     XCTAssertFalse(store.showDuplicateApplications)
+    XCTAssertFalse(store.showEmptySpaces)
     XCTAssertTrue(store.showSpaceChangeHUD)
     XCTAssertFalse(store.automaticInjectionEnabled)
     XCTAssertNil(store.injectionConsentGranted)
@@ -144,6 +145,7 @@ final class PreferencesStoreTests: XCTestCase {
     first.setShowMenuBarIcon(false)
     first.setMenuBarDisplayMode(.spaceNumberAndName)
     first.setShowDuplicateApplications(true)
+    first.setShowEmptySpaces(true)
     first.setShowSpaceChangeHUD(false)
     first.updateHotkey(HotkeyPreference(keyCode: 3, command: true, option: false, control: false, shift: true))
 
@@ -154,6 +156,7 @@ final class PreferencesStoreTests: XCTestCase {
     XCTAssertFalse(second.showMenuBarIcon)
     XCTAssertEqual(second.menuBarDisplayMode, .spaceNumberAndName)
     XCTAssertTrue(second.showDuplicateApplications)
+    XCTAssertTrue(second.showEmptySpaces)
     XCTAssertFalse(second.showSpaceChangeHUD)
     XCTAssertEqual(second.hotkey, HotkeyPreference(keyCode: 3, command: true, option: false, control: false, shift: true))
     XCTAssertEqual(second.name(for: "space-a"), "Code")

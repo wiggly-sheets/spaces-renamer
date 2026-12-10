@@ -8,6 +8,8 @@ struct ManagedSpace: Identifiable, Hashable {
   let isCurrent: Bool
   let appNames: [String]
   let yabaiLabel: String?
+  /// nil means unknown (manual mode, or yabai did not report windows).
+  let hasWindows: Bool?
 }
 
 struct DisplaySpaces: Identifiable, Hashable {
@@ -89,6 +91,7 @@ final class SpaceStore {
   func refresh(
     for namingMode: NamingMode = .manual,
     showDuplicateApplications: Bool = false,
+    showEmptySpaces: Bool = false,
     completion: (() -> Void)? = nil
   ) {
     refreshGeneration += 1
@@ -109,10 +112,12 @@ final class SpaceStore {
     }
 
     refreshTask = Task { @MainActor [weak self] in
+      let needWindows = namingMode == .applications || showEmptySpaces
       let yabaiData = await Task.detached(priority: .userInitiated) {
         Self.namingDataFromYabai(
           includeApplications: namingMode == .applications,
-          showDuplicateApplications: showDuplicateApplications
+          showDuplicateApplications: showDuplicateApplications,
+          needWindows: needWindows
         )
       }.value
       guard let self, !Task.isCancelled, generation == self.refreshGeneration else { return }
@@ -137,7 +142,8 @@ final class SpaceStore {
           index: index + 1,
           isCurrent: uuid == currentUUID,
           appNames: yabaiData?.applicationsByWorkspace[managedID] ?? [],
-          yabaiLabel: yabaiData?.labelsByWorkspace[managedID]
+          yabaiLabel: yabaiData?.labelsByWorkspace[managedID],
+          hasWindows: yabaiData?.windowsByWorkspace?[managedID]
         )
       }
       return DisplaySpaces(
@@ -204,11 +210,15 @@ final class SpaceStore {
   private struct YabaiNamingData: Sendable {
     let applicationsByWorkspace: [Int: [String]]
     let labelsByWorkspace: [Int: String]
+    /// Per-Space occupancy by yabai Space id; nil when the windows query did not run or did
+    /// not decode. A Space missing from the map has unknown occupancy, not an empty one.
+    let windowsByWorkspace: [Int: Bool]?
   }
 
   nonisolated private static func namingDataFromYabai(
     includeApplications: Bool,
-    showDuplicateApplications: Bool
+    showDuplicateApplications: Bool,
+    needWindows: Bool
   ) -> YabaiNamingData? {
     struct YabaiSpace: Decodable {
       let id: Int
@@ -227,43 +237,52 @@ final class SpaceStore {
         labelsByWorkspace[space.id] = label
       }
     }
-    guard includeApplications else {
-      return YabaiNamingData(
-        applicationsByWorkspace: [:],
-        labelsByWorkspace: labelsByWorkspace
-      )
-    }
-    guard
-      let windowsData = runYabaiQuery(["-m", "query", "--windows"])
-    else { return nil }
-
     var managedIDByIndex: [Int: Int] = [:]
     for space in spaces { managedIDByIndex[space.index] = space.id }
-    guard let applicationsByWorkspace = applicationsByManagedSpace(
-      windowsJSON: windowsData,
-      spaceIndexToID: managedIDByIndex,
-      showDuplicateApplications: showDuplicateApplications
-    ) else { return nil }
+
+    var applicationsByWorkspace: [Int: [String]] = [:]
+    var windowsByWorkspace: [Int: Bool]?
+    if includeApplications || needWindows,
+      let windowsData = runYabaiQuery(["-m", "query", "--windows"]),
+      let grouped = windowsByManagedSpace(
+        windowsJSON: windowsData,
+        spaceIndexToID: managedIDByIndex,
+        showDuplicateApplications: showDuplicateApplications
+      )
+    {
+      applicationsByWorkspace = grouped.applications
+      windowsByWorkspace = Dictionary(
+        uniqueKeysWithValues: spaces.map { ($0.id, grouped.occupied.contains($0.id)) }
+      )
+    } else if includeApplications {
+      // Apps mode needs the window list; labels-only can still publish names.
+      return nil
+    }
     return YabaiNamingData(
       applicationsByWorkspace: applicationsByWorkspace,
-      labelsByWorkspace: labelsByWorkspace
+      labelsByWorkspace: labelsByWorkspace,
+      windowsByWorkspace: windowsByWorkspace
     )
   }
 
   /// Pure real-window filter over a yabai `--windows` JSON payload, returning
-  /// application names grouped by yabai Space id, ordered left-to-right then
-  /// top-to-bottom. Returns nil when the payload does not decode (which the
-  /// caller treats as a failed yabai query).
-  nonisolated static func applicationsByManagedSpace(
+  /// application names grouped by yabai Space id (ordered left-to-right then
+  /// top-to-bottom) and the ids of Spaces holding at least one standard user
+  /// window. A Dock or Spaces Renamer window still marks its Space occupied,
+  /// even though it is excluded from the application names. Returns nil when
+  /// the payload does not decode (which the caller treats as a failed yabai
+  /// query).
+  nonisolated static func windowsByManagedSpace(
     windowsJSON: Data,
     spaceIndexToID: [Int: Int],
     showDuplicateApplications: Bool
-  ) -> [Int: [String]]? {
+  ) -> (applications: [Int: [String]], occupied: Set<Int>)? {
     guard let windows = try? JSONDecoder().decode([YabaiWindow].self, from: windowsJSON) else {
       return nil
     }
 
-    var result: [Int: [String]] = [:]
+    var applications: [Int: [String]] = [:]
+    var occupied: Set<Int> = []
     let spatiallyOrderedWindows = windows.sorted { left, right in
       if left.space != right.space { return left.space < right.space }
       if left.frame.x != right.frame.x { return left.frame.x < right.frame.x }
@@ -273,17 +292,30 @@ final class SpaceStore {
     for window in spatiallyOrderedWindows {
       guard
         window.isStandardUserWindow,
-        let managedID = spaceIndexToID[window.space],
-        window.app != "Dock",
-        window.app != "Spaces Renamer"
+        let managedID = spaceIndexToID[window.space]
       else { continue }
+      occupied.insert(managedID)
+      guard window.app != "Dock", window.app != "Spaces Renamer" else { continue }
       if showDuplicateApplications {
-        result[managedID, default: []].append(window.app)
+        applications[managedID, default: []].append(window.app)
       } else {
-        appendUnique(window.app, to: managedID, in: &result)
+        appendUnique(window.app, to: managedID, in: &applications)
       }
     }
-    return result
+    return (applications, occupied)
+  }
+
+  /// Application names only; kept for callers that do not need occupancy.
+  nonisolated static func applicationsByManagedSpace(
+    windowsJSON: Data,
+    spaceIndexToID: [Int: Int],
+    showDuplicateApplications: Bool
+  ) -> [Int: [String]]? {
+    windowsByManagedSpace(
+      windowsJSON: windowsJSON,
+      spaceIndexToID: spaceIndexToID,
+      showDuplicateApplications: showDuplicateApplications
+    )?.applications
   }
 
   nonisolated private static func runYabaiQuery(_ arguments: [String]) -> Data? {

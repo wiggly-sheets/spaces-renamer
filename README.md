@@ -219,6 +219,7 @@ For external profile management, Spaces Renamer watches `~/.config/spacesrenamer
 # naming_mode = "manual" # manual, applications, or yabaiLabels
 # menu_bar_display = "icon" # icon, spaceName, or spaceNumberAndName
 # show_duplicate_apps = false
+# show_empty_spaces = false
 
 [profiles.Work]
 # uuid = "00000000-0000-0000-0000-000000000000"

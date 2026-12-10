@@ -238,8 +238,11 @@ private struct SpaceSettingsView: View {
     .onAppear {
       spaces.refresh(
         for: preferences.namingMode,
-        showDuplicateApplications: preferences.showDuplicateApplications
-      )
+        showDuplicateApplications: preferences.showDuplicateApplications,
+        showEmptySpaces: preferences.showEmptySpaces
+      ) {
+        preferences.applyGeneratedNames(from: spaces.snapshot)
+      }
     }
   }
 }
@@ -633,6 +636,18 @@ private struct AutomaticNamingSettingsView: View {
       }
 
       if preferences.namingMode != .manual {
+        Toggle("Name empty Spaces \"Empty\"", isOn: Binding(
+          get: { preferences.showEmptySpaces },
+          set: { preferences.setShowEmptySpaces($0) }
+        ))
+        .padding(16)
+        .settingsCard(cornerRadius: 12)
+
+        Text("A Space with no windows and no profile name shows \"Empty\" instead of \"Desktop N.\"")
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .padding(.horizontal, 16)
+
         Divider()
 
         YabaiStatusView()
@@ -685,15 +700,14 @@ private struct AutomaticNamingSettingsView: View {
   }
 
   private func previewName(for space: ManagedSpace) -> String {
+    let resolved = preferences.name(for: space.id)
     switch preferences.namingMode {
     case .manual:
-      return preferences.name(for: space.id)
+      return resolved
     case .applications:
-      return space.appNames.isEmpty
-        ? "No detected apps"
-        : space.appNames.prefix(3).joined(separator: " · ")
+      return resolved.isEmpty ? "No detected apps" : resolved
     case .yabaiLabels:
-      return space.yabaiLabel ?? "No yabai label"
+      return resolved.isEmpty ? "No yabai label" : resolved
     }
   }
 }
