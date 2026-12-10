@@ -3,11 +3,6 @@ import Carbon.HIToolbox
 import Observation
 import ServiceManagement
 
-// Darwin notifications have no Swift module, so the C symbol is declared here. The injected
-// bundle listens for this name to refresh a bar that is already on screen.
-@_silgen_name("notify_post")
-private func notifyPost(_ name: UnsafePointer<CChar>) -> UInt32
-
 extension Notification.Name {
   static let spacesRenamerPreferencesChanged = Notification.Name("SpacesRenamerPreferencesChanged")
 }
@@ -129,7 +124,7 @@ final class PreferencesStore {
   /// publishes only when `NativeAppManagement.publishesToDockNames` is true:
   /// the copy installed in an Applications folder, or any copy started with
   /// `-publishDockNames YES`.
-  init(fileURL: URL, publishesToDockDomain: Bool, dockDomain: String = "com.apple.dock") {
+  init(fileURL: URL, publishesToDockDomain: Bool, dockDomain: String = Paths.dockDomain) {
     self.fileURL = fileURL
     self.publishesToDockDomain = publishesToDockDomain
     self.dockDomain = dockDomain
@@ -456,10 +451,15 @@ final class PreferencesStore {
       let displayedNames = namingMode != .manual
         ? activeProfile.names.merging(lastGeneratedNames) { _, generated in generated }
         : activeProfile.names
-      UserDefaults(suiteName: dockDomain)?.set(displayedNames, forKey: "SpacesRenamerNames")
-      // Refreshes a bar that is already on screen instead of waiting for WindowManager to
-      // retitle it.
-      "com.wiggly-sheets.spaces-renamer.names-changed".withCString { _ = notifyPost($0) }
+      let dockDefaults = UserDefaults(suiteName: dockDomain)
+      let published = dockDefaults?.dictionary(forKey: Paths.namesKey) as? [String: String]
+      // Only a changed mapping needs a write and a refresh: any other preference change
+      // (a toggle, a hotkey) leaves the bar as it is, so the hook keeps its cached names.
+      if published != displayedNames {
+        dockDefaults?.set(displayedNames, forKey: Paths.namesKey)
+        // Refreshes a bar that is already on screen instead of waiting for the host to retitle it.
+        notifyPost(Paths.namesChangedNotification)
+      }
     }
   }
 }

@@ -262,7 +262,7 @@ final class PreferencesStoreTests: XCTestCase {
 
     store.setName("Code", for: "space-a")
 
-    let published = UserDefaults(suiteName: domain)?.dictionary(forKey: "SpacesRenamerNames")
+    let published = UserDefaults(suiteName: domain)?.dictionary(forKey: Paths.namesKey)
     XCTAssertEqual(published?["space-a"] as? String, "Code")
   }
 
@@ -277,6 +277,6 @@ final class PreferencesStoreTests: XCTestCase {
 
     store.setName("Code", for: "space-a")
 
-    XCTAssertNil(UserDefaults(suiteName: domain)?.dictionary(forKey: "SpacesRenamerNames"))
+    XCTAssertNil(UserDefaults(suiteName: domain)?.dictionary(forKey: Paths.namesKey))
   }
 }

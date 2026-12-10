@@ -64,6 +64,40 @@ struct InjectorState {
   }
 }
 
+/// The process that draws the Spaces bar for a macOS release. Dock keeps running on macOS 27,
+/// so only one of the two can be the host the hook must load into, and each writes its status
+/// marker in its own preference domain.
+enum SpacesBarHost {
+  case legacyDock
+  case windowManager
+
+  static var current: SpacesBarHost {
+    forMajorVersion(ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+  }
+
+  static func forMajorVersion(_ majorVersion: Int) -> SpacesBarHost {
+    majorVersion >= 27 ? .windowManager : .legacyDock
+  }
+
+  var processName: String {
+    switch self {
+    case .legacyDock: return "Dock"
+    case .windowManager: return "WindowManager"
+    }
+  }
+
+  var preferenceDomain: String {
+    switch self {
+    case .legacyDock: return Paths.dockDomain
+    case .windowManager: return "com.apple.WindowManager"
+    }
+  }
+
+  /// Bundle identifiers of both bar hosts, which equal their preference domains. A launch of
+  /// either process can mean the hook went away.
+  static let bundleIdentifiers = [legacyDock.preferenceDomain, windowManager.preferenceDomain]
+}
+
 enum InjectorError: LocalizedError {
   case notEmbedded
   case cancelled
@@ -199,13 +233,7 @@ enum Injector {
   }
 
   static var defaultHost: String {
-    host(forMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
-  }
-
-  /// The process that draws the Spaces bar for a macOS release. Dock keeps running on macOS 27,
-  /// so only one of the two can be the host the hook must load into.
-  static func host(forMajorVersion majorVersion: Int) -> String {
-    majorVersion >= 27 ? "WindowManager" : "Dock"
+    SpacesBarHost.current.processName
   }
 
   /// Root of the private loader the app installs on demand.
@@ -237,12 +265,7 @@ struct PluginMarker {
   /// The domain of the process that draws the Spaces bar on this macOS release. Dock keeps
   /// running on macOS 27, so its marker cannot prove the WindowManager hook is loaded.
   static var hostDomain: String {
-    hostDomain(forMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
-  }
-
-  /// Preference domain of the release's Spaces bar host, where the plugin writes its marker.
-  static func hostDomain(forMajorVersion majorVersion: Int) -> String {
-    majorVersion >= 27 ? "com.apple.WindowManager" : "com.apple.dock"
+    SpacesBarHost.current.preferenceDomain
   }
 
   let version: String

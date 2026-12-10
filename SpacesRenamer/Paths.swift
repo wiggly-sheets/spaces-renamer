@@ -10,6 +10,12 @@ enum Paths {
   static let dockDomain = "com.apple.dock"
   static let namesKey = "SpacesRenamerNames"
   static let monitorsKey = "SpacesRenamerMonitors"
+  static let spansKey = "SpacesRenamerSpansDisplays"
+  /// Domain that owns the "do the displays share Spaces" flag. The injected host
+  /// cannot read it, so the app copies the value into `spansKey`.
+  static let spansDomain = "com.apple.spaces"
+  /// Darwin notification that asks a bar already on screen to retitle itself.
+  static let namesChangedNotification = "com.wiggly-sheets.spaces-renamer.names-changed"
 
   private static let library = FileManager.default
     .homeDirectoryForCurrentUser

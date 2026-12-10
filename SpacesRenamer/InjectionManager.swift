@@ -271,7 +271,7 @@ final class InjectionManager {
     observers.append(center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] note in
       guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
             let bundleID = app.bundleIdentifier,
-            bundleID == "com.apple.dock" || bundleID == "com.apple.WindowManager" else { return }
+            SpacesBarHost.bundleIdentifiers.contains(bundleID) else { return }
       Task { @MainActor in self?.refresh(injectIfEnabled: true) }
     })
   }

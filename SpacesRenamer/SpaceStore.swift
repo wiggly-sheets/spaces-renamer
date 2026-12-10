@@ -80,7 +80,7 @@ final class SpaceStore {
   }
 
   /// Test seam: points the monitor layout at the injected bundle off.
-  init(publishesToDockDomain: Bool, dockDomain: String = "com.apple.dock") {
+  init(publishesToDockDomain: Bool, dockDomain: String = Paths.dockDomain) {
     self.publishesToDockDomain = publishesToDockDomain
     self.dockDomain = dockDomain
   }
@@ -160,16 +160,22 @@ final class SpaceStore {
   func publishMonitors(_ monitors: [[String: Any]]) {
     guard publishesToDockDomain else { return }
     let dockDefaults = UserDefaults(suiteName: dockDomain)
-    let previousMonitors = dockDefaults?.array(forKey: "SpacesRenamerMonitors")
+    var changed = false
+    let previousMonitors = dockDefaults?.array(forKey: Paths.monitorsKey)
     if previousMonitors == nil || !NSArray(array: monitors).isEqual(previousMonitors) {
-      dockDefaults?.set(monitors, forKey: "SpacesRenamerMonitors")
+      dockDefaults?.set(monitors, forKey: Paths.monitorsKey)
+      changed = true
     }
-    // The host cannot read com.apple.spaces from its sandbox, so it learns from this copy
+    // The host cannot read the spans domain from its sandbox, so it learns from this copy
     // whether the displays share spaces and therefore number desktops across them.
-    let spans = UserDefaults(suiteName: "com.apple.spaces")?.bool(forKey: "spans-displays") ?? false
-    if (dockDefaults?.object(forKey: "SpacesRenamerSpansDisplays") as? Bool) != spans {
-      dockDefaults?.set(spans, forKey: "SpacesRenamerSpansDisplays")
+    let spans = UserDefaults(suiteName: Paths.spansDomain)?.bool(forKey: "spans-displays") ?? false
+    if (dockDefaults?.object(forKey: Paths.spansKey) as? Bool) != spans {
+      dockDefaults?.set(spans, forKey: Paths.spansKey)
+      changed = true
     }
+    // A layout change retitles spaces the hook already drew, so it needs the same refresh
+    // as a name change.
+    if changed { notifyPost(Paths.namesChangedNotification) }
   }
 
   /// The text shown in the menu bar label for the current Space (empty when

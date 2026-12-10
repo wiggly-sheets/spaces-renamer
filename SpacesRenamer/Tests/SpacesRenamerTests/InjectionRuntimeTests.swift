@@ -96,16 +96,16 @@ final class InjectionRuntimeTests: XCTestCase {
     )
   }
 
-  func testTheHostProcessFollowsTheMacOSRelease() {
-    XCTAssertEqual(Injector.host(forMajorVersion: 26), "Dock")
-    XCTAssertEqual(Injector.host(forMajorVersion: 27), "WindowManager")
-    XCTAssertEqual(Injector.host(forMajorVersion: 28), "WindowManager")
-  }
+  func testTheSpacesBarHostFollowsTheMacOSRelease() {
+    let legacy = SpacesBarHost.forMajorVersion(26)
+    XCTAssertEqual(legacy.processName, "Dock")
+    XCTAssertEqual(legacy.preferenceDomain, Paths.dockDomain)
 
-  func testThePluginMarkerDomainFollowsTheHostProcess() {
-    XCTAssertEqual(PluginMarker.hostDomain(forMajorVersion: 26), "com.apple.dock")
-    XCTAssertEqual(PluginMarker.hostDomain(forMajorVersion: 27), "com.apple.WindowManager")
-    XCTAssertEqual(PluginMarker.hostDomain(forMajorVersion: 28), "com.apple.WindowManager")
+    for version in [27, 28] {
+      let current = SpacesBarHost.forMajorVersion(version)
+      XCTAssertEqual(current.processName, "WindowManager")
+      XCTAssertEqual(current.preferenceDomain, "com.apple.WindowManager")
+    }
   }
 
   func testThePrivateLoaderLivesInApplicationSupport() {

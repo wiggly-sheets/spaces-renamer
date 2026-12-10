@@ -157,7 +157,7 @@ final class SpaceStoreTests: XCTestCase {
 
     store.publishMonitors(sampleMonitors)
 
-    let published = UserDefaults(suiteName: domain)?.array(forKey: "SpacesRenamerMonitors")
+    let published = UserDefaults(suiteName: domain)?.array(forKey: Paths.monitorsKey)
     XCTAssertEqual(NSArray(array: published ?? []), NSArray(array: sampleMonitors))
   }
 
@@ -169,6 +169,6 @@ final class SpaceStoreTests: XCTestCase {
 
     store.publishMonitors(sampleMonitors)
 
-    XCTAssertNil(UserDefaults(suiteName: domain)?.array(forKey: "SpacesRenamerMonitors"))
+    XCTAssertNil(UserDefaults(suiteName: domain)?.array(forKey: Paths.monitorsKey))
   }
 }
