@@ -4,6 +4,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <CoreText/CoreText.h>
 #import <Cocoa/Cocoa.h>
+#import <notify.h>
 
 // Integration test for the macOS 27 Spaces-bar hook in SRSpacesBarHook.m.
 //
@@ -54,17 +55,22 @@ static CALayer *buildSpacesBar(CATextLayer **labelOut) {
   return bar;
 }
 
+static void publishNamesWithName(NSString *name) {
+  NSString *domain = testDomain();
+  NSDictionary *names = @{ @"space-uuid-1": name };
+  CFPreferencesSetAppValue((CFStringRef)kNamesKey, (CFPropertyListRef)names, (CFStringRef)domain);
+  CFPreferencesAppSynchronize((CFStringRef)domain);
+}
+
 static void publishNamesSnapshot(void) {
   NSString *domain = testDomain();
-  NSDictionary *names = @{ @"space-uuid-1": @"Code" };
   NSArray *monitors = @[@{
     @"Display Identifier": @"Main",
     @"Current Space": @{ @"uuid": @"space-uuid-1" },
     @"Spaces": @[@{ @"uuid": @"space-uuid-1", @"type": @0 }]
   }];
-  CFPreferencesSetAppValue((CFStringRef)kNamesKey, (CFPropertyListRef)names, (CFStringRef)domain);
   CFPreferencesSetAppValue((CFStringRef)kMonitorsKey, (CFPropertyListRef)monitors, (CFStringRef)domain);
-  CFPreferencesAppSynchronize((CFStringRef)domain);
+  publishNamesWithName(@"Code");
 }
 
 // applySpacesBarLabel learns the desktop number from ORIGINAL_STRING, which
@@ -127,6 +133,57 @@ static void testReSwizzlingSameSourceIsIdempotent(void) {
   [bar setBounds: NSMakeRect(0, 0, 1920, 1080)];
   require([label.string isEqual:@"Code"],
           @"after a re-swizzle the custom name must still be published");
+}
+
+// The app publishes new names and posts the names-changed notification; the hook registered
+// for it in SRSpacesBarHookDidLoad must refresh the visible label without waiting for
+// WindowManager to repaint. Guards the notify registration/queue/table wiring: if it breaks,
+// labels keep showing stale names in Mission Control. The notification name is static to
+// SRSpacesBarHook.m, so the literal is repeated here.
+static void testNotifyRefreshesVisibleLabels(void) {
+  SRSpacesBarHookDidLoad();
+
+  CATextLayer *label = nil;
+  CALayer *bar = buildSpacesBar(&label);
+  publishNamesSnapshot();
+  rememberDesktopTitle(label, @"Desktop 1");
+
+  [bar setBounds: NSMakeRect(0, 0, 1920, 1080)];
+  require([label.string isEqual:@"Code"],
+          @"setBounds: should publish Code before the notify refresh");
+
+  // Reset the visible title. The CATextLayer setString: swizzle intercepts this and
+  // re-applies the still-published "Code", which is exactly the stale state the notify
+  // path must refresh; ORIGINAL_STRING stays "Desktop 1" either way.
+  label.string = @"Desktop 1";
+  require([label.string isEqual:@"Code"],
+          @"before the notify the label must still show the stale name");
+
+  // The detached setString: in buildSpacesBar queued a pending apply retry, and a
+  // successful synchronous pass never clears it — only the retry block does, before
+  // re-applying. Drain it while the old snapshot is still published: if any retry
+  // were still in flight after this point it could read the fresh "Renamed" snapshot
+  // during the drain below and mask a broken notify path.
+  NSDate *pendingDeadline = [NSDate dateWithTimeIntervalSinceNow:1.0];
+  while (objc_getAssociatedObject(label, &PENDING_APPLY) != nil
+         && [[NSDate date] compare:pendingDeadline] == NSOrderedAscending) {
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+  }
+  require(objc_getAssociatedObject(label, &PENDING_APPLY) == nil,
+          @"a pending apply retry must drain before the notify is posted, or the refresh proves nothing");
+  require([label.string isEqual:@"Code"],
+          @"draining the pending retry with the old snapshot must leave the stale Code label unchanged");
+
+  publishNamesWithName(@"Renamed");
+  notify_post("com.wiggly-sheets.spaces-renamer.names-changed");
+
+  NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:2.0];
+  while (![label.string isEqual:@"Renamed"]
+         && [[NSDate date] compare:deadline] == NSOrderedAscending) {
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+  }
+  require([label.string isEqual:@"Renamed"],
+          @"notify_post should refresh the visible label to the newly published name");
 }
 
 // Two displays of two desktops each: a1 a2 on the first, b1 b2 on the second.
@@ -233,8 +290,9 @@ int main(void) {
     testSetBoundsPublishesSpacesBarNames();
     testLayoutSublayersPublishesSpacesBarNames();
     testReSwizzlingSameSourceIsIdempotent();
+    testNotifyRefreshesVisibleLabels();
     testDesktopNumbering();
-    NSLog(@"PASS: Dock hook integration (applySpacesBarNames + swizzle idempotency + desktop numbering)");
+    NSLog(@"PASS: Dock hook integration (applySpacesBarNames + swizzle idempotency + desktop numbering + notify refresh)");
   }
   return 0;
 }
