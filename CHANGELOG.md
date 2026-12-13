@@ -13,6 +13,8 @@
 
 - Injection now treats a payload left by another version as stale and reinjects the current hook instead of trusting the running one.
 - A profile name typed but not submitted is no longer lost when switching profiles, and generated names in the popover stay current when windows change.
+- A profile name typed but not submitted is also saved when leaving the Profiles Settings section, a popover name edit is no longer discarded when the Space snapshot refreshes after Tabbing away from the field, and profile Undo now survives switching Settings sections and multiple deletions.
+- The build version no longer carries a `-dirty` suffix from uncommitted changes, so the injected payload and the app always report the same version.
 
 ## [2.0.0] - 2026-11-22
 

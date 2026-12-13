@@ -12,13 +12,15 @@ APP := .build/SpacesRenamer.app
 INSTALL_DIR ?= $(HOME)/Applications
 INSTALL_APP := $(INSTALL_DIR)/SpacesRenamer.app
 MANPAGE := .build/man/sr.1
-# Resolved once, at parse time. The build regenerates tracked files (the
-# injection payload), so a lazily expanded `git describe` would read "-dirty"
-# in a tagged release build. A command line or environment VERSION still wins.
+# Resolved once, at parse time, and never with `--dirty`: the payload and
+# the app must carry the identical version string or the plugin handshake
+# reports the running hook as stale, and a dirty-tree stamp would embed a
+# suffix no clean build reproduces. A command line or environment VERSION
+# still wins.
 # The leading "v" is dropped: the version lands in CFBundleShortVersionString
 # and in the DMG name, where the tag is used without it.
 ifndef VERSION
-VERSION := $(patsubst v%,%,$(shell git describe --tags --always --dirty 2>/dev/null || echo 1.0.1))
+VERSION := $(patsubst v%,%,$(shell git describe --tags --always 2>/dev/null || echo 1.0.1))
 endif
 # The recipes read the version from the environment, so a version that holds a
 # quote cannot break out of a command line.

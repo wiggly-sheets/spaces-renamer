@@ -5,7 +5,9 @@ import SwiftUI
 struct SpaceCell: View {
   @Environment(PreferencesStore.self) private var preferences
   let space: ManagedSpace
+  var displayName: String? = nil
   @State private var draft = ""
+  @State private var lastSyncedDraft = ""
   @FocusState private var focused: String?
 
   var body: some View {
@@ -33,9 +35,12 @@ struct SpaceCell: View {
       TextField("Unnamed", text: $draft)
         .textFieldStyle(.roundedBorder)
         .disabled(preferences.namingMode != .manual)
-        .accessibilityLabel("Name for Space \(space.index)")
+        .accessibilityLabel(accessibilityName)
         .focused($focused, equals: space.id)
-        .onSubmit { preferences.setName(draft, for: space.id) }
+        .onSubmit {
+          preferences.setName(draft, for: space.id)
+          lastSyncedDraft = draft
+        }
     }
     .padding(12)
     .settingsCard(cornerRadius: 10)
@@ -50,7 +55,10 @@ struct SpaceCell: View {
     .onChange(of: space) { _, _ in syncDraftIfNotFocused() }
     .onDisappear {
       if preferences.namingMode == .manual {
+        // shortcut: a draft edited in an earlier incarnation of this cell
+        // (renumbered Space) saves under the current id; upgrade if seen.
         preferences.setName(draft, for: space.id)
+        lastSyncedDraft = draft
       }
     }
     .id(space.id)
@@ -58,11 +66,19 @@ struct SpaceCell: View {
 
   private func syncDraft() {
     draft = preferences.name(for: space.id)
+    lastSyncedDraft = draft
   }
 
   private func syncDraftIfNotFocused() {
     guard focused != space.id else { return }
+    // Unfocused is not clean: a draft Tab moved away from still holds an
+    // unsaved edit. Only overwrite drafts that match the last sync.
+    guard draft == lastSyncedDraft else { return }
     syncDraft()
+  }
+
+  private var accessibilityName: String {
+    "Name for Space \(space.index)" + (displayName.map { " on \($0)" } ?? "")
   }
 
   private var sourceDescription: String? {

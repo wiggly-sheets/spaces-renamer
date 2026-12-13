@@ -224,7 +224,7 @@ private struct SpaceSettingsView: View {
               spacing: 12
             ) {
               ForEach(display.spaces) { space in
-                SpaceCell(space: space)
+                SpaceCell(space: space, displayName: spaces.snapshot.count > 1 ? display.name : nil)
               }
             }
           } header: {
@@ -325,11 +325,9 @@ private struct GeneralSettingsView: View {
 
 private struct ProfileSettingsView: View {
   @Environment(PreferencesStore.self) private var preferences
+  @Environment(AppModel.self) private var appModel
   @State private var selectedProfileID: UUID?
   @State private var editedName = ""
-  @State private var deletedProfile: SpaceProfile?
-  @State private var deletedIndex = 0
-  @State private var deletedWasActive = false
 
   // Master-list + editor layout: a grouped Form cannot host a selectable
   // list beside its editor, so Profiles keeps this split (documented
@@ -391,12 +389,12 @@ private struct ProfileSettingsView: View {
       }
       .padding(20)
 
-      if let deletedProfile {
+      if let deletion = appModel.profileDeletions.last {
         HStack(spacing: 10) {
-          Label("Deleted \"\(deletedProfile.name)\"", systemImage: "trash")
+          Label("Deleted \"\(deletion.profile.name)\"", systemImage: "trash")
           Spacer()
-          Button("Undo") { undoDelete() }
-          Button("Dismiss") { self.deletedProfile = nil }
+          Button("Undo") { undoDelete(deletion) }
+          Button("Dismiss") { appModel.profileDeletions.removeLast() }
         }
         .padding(12)
         .settingsCard(cornerRadius: 10)
@@ -419,6 +417,9 @@ private struct ProfileSettingsView: View {
       }
       updateDraftName()
     }
+    // Leaving the section recreates this view; save the pending rename or
+    // switching sections would silently discard it.
+    .onDisappear { saveSelectedName() }
   }
 
   private func updateDraftName() {
@@ -440,18 +441,19 @@ private struct ProfileSettingsView: View {
     if !trimmed.isEmpty {
       snapshot.name = trimmed
     }
-    deletedProfile = snapshot
-    deletedIndex = index
-    deletedWasActive = preferences.activeProfileID == selectedProfileID
+    appModel.profileDeletions.append(AppModel.ProfileDeletion(
+      profile: snapshot,
+      index: index,
+      wasActive: preferences.activeProfileID == selectedProfileID
+    ))
     preferences.deleteProfile(selectedProfileID)
     self.selectedProfileID = preferences.activeProfileID
   }
 
-  private func undoDelete() {
-    guard let deletedProfile else { return }
-    preferences.restoreProfile(deletedProfile, at: deletedIndex, activate: deletedWasActive)
-    selectedProfileID = deletedProfile.id
-    self.deletedProfile = nil
+  private func undoDelete(_ deletion: AppModel.ProfileDeletion) {
+    preferences.restoreProfile(deletion.profile, at: deletion.index, activate: deletion.wasActive)
+    selectedProfileID = deletion.profile.id
+    appModel.profileDeletions.removeLast()
   }
 }
 

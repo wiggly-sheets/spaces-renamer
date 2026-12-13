@@ -16,6 +16,16 @@ import SwiftUI
 final class AppModel {
   var settingsWindow: NSWindow?
 
+  /// Deleted-profile snapshots for Undo, newest last. Held here, not in
+  /// the Profiles view, so Undo survives switching Settings sections
+  /// (which recreates the view and its `@State`).
+  struct ProfileDeletion {
+    let profile: SpaceProfile
+    let index: Int
+    let wasActive: Bool
+  }
+  var profileDeletions: [ProfileDeletion] = []
+
   func openSettings(preferences: PreferencesStore, spaces: SpaceStore, injection: InjectionManager) {
     if let settingsWindow {
       settingsWindow.makeKeyAndOrderFront(nil)
@@ -31,7 +41,7 @@ final class AppModel {
         .environment(self)
     )
     let window = NSWindow(contentViewController: controller)
-    window.title = "General"
+    window.title = UserDefaults.standard.string(forKey: "settingsSection") ?? "General"
     window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
     window.setContentSize(NSSize(width: 780, height: 520))
     window.minSize = NSSize(width: 680, height: 440)

@@ -57,7 +57,6 @@ struct RenamerView: View {
         .controlSize(.small)
         .accessibilityLabel("Settings")
         .help("Settings (\u{2318},)")
-        .keyboardShortcut(",", modifiers: .command)
       }
 
       if let error = spaces.errorMessage {
@@ -86,7 +85,7 @@ struct RenamerView: View {
               }
               LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 10)], spacing: 10) {
                 ForEach(display.spaces) { space in
-                  SpaceCell(space: space)
+                  SpaceCell(space: space, displayName: spaces.snapshot.count > 1 ? display.name : nil)
                 }
               }
             }
