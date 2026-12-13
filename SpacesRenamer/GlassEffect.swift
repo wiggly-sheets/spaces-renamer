@@ -40,6 +40,18 @@ public extension View {
     }
   }
 
+  /// Suppresses the initial focus ring in a Settings window (macOS 15+).
+  /// The deployment target is macOS 14, so the call stays behind the
+  /// availability check; older systems keep the default focus behavior.
+  @ViewBuilder
+  func settingsNoInitialFocus() -> some View {
+    if #available(macOS 15.0, *) {
+      self.noInitialFocus()
+    } else {
+      self
+    }
+  }
+
   /// A flat, native settings surface. Uses the system control background and
   /// separator instead of glass, so settings pages match System Settings.
   func settingsCard(cornerRadius: CGFloat = 10) -> some View {

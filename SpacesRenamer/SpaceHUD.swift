@@ -136,13 +136,15 @@ private final class SpaceHUDPanel {
   }
 }
 
-/// The HUD card itself: the Space name on a translucent material.
+/// The HUD card itself: the Space name on a translucent material. Glass is
+/// justified here only: the panel floats over the desktop (control layer),
+/// unlike popover/content surfaces which must stay flat.
 private struct SpaceHUDView: View {
   let label: String
 
   var body: some View {
     Text(label)
-      .font(.system(size: 26, weight: .semibold, design: .rounded))
+      .font(.largeTitle.weight(.semibold))
       .foregroundStyle(.primary)
       .lineLimit(1)
       .padding(.horizontal, 30)

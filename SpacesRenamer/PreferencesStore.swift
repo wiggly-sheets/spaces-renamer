@@ -198,6 +198,18 @@ final class PreferencesStore {
     persistAndNotify()
   }
 
+  /// Undo seam for profile deletion: reinserts a deleted profile at its
+  /// original index (clamped) and restores it as active when it was active.
+  /// A profile whose id already exists is ignored, so a double undo is safe.
+  func restoreProfile(_ profile: SpaceProfile, at index: Int, activate: Bool) {
+    guard !profiles.contains(where: { $0.id == profile.id }) else { return }
+    profiles.insert(profile, at: max(0, min(index, profiles.count)))
+    if activate {
+      activeProfileID = profile.id
+    }
+    persistAndNotify()
+  }
+
   func renameProfile(_ id: UUID, to requestedName: String) {
     guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
     let trimmed = requestedName.trimmingCharacters(in: .whitespacesAndNewlines)

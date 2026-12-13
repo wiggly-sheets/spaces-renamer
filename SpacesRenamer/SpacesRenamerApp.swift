@@ -27,6 +27,18 @@ struct SpacesRenamerApp: App {
     .environment(appDelegate.spaces)
     .environment(appDelegate.injection)
     .environment(appDelegate.appModel)
+    .commands {
+      CommandGroup(replacing: .appSettings) {
+        Button("Settings\u{2026}") {
+          appDelegate.appModel.openSettings(
+            preferences: appDelegate.preferences,
+            spaces: appDelegate.spaces,
+            injection: appDelegate.injection
+          )
+        }
+        .keyboardShortcut(",", modifiers: .command)
+      }
+    }
   }
 }
 
@@ -123,7 +135,8 @@ private struct PopoverContent: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
-        .help("Quit")
+        .accessibilityLabel("Quit")
+        .help("Quit (\u{2318}Q)")
         .keyboardShortcut("q", modifiers: .command)
       }
 
@@ -153,7 +166,6 @@ private struct PopoverContent: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 10)
     .controlSize(.small)
-    .glassBackground(in: .rect(cornerRadius: 12), interactive: true)
   }
 
   private var injectionTint: Color {

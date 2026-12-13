@@ -3,6 +3,14 @@ import SwiftUI
 
 /// Owns the Settings window. Kept out of AppDelegate so the delegate focuses on
 /// application behavior; the window is reused (never recreated) across opens.
+///
+/// Exception (mac-design rule 40): this is a custom `NSWindow`, not a SwiftUI
+/// `Settings` scene, because AppDelegate must open Settings programmatically
+/// from the global hotkey, the `renamer` deeplink, and app-reopen — entry
+/// points a `Settings` scene cannot serve from the delegate in this accessory
+/// `MenuBarExtra` app. The window therefore mimics a Settings scene: the
+/// title carries the current section, the last section is remembered, and
+/// the content uses grouped forms.
 @MainActor
 @Observable
 final class AppModel {
@@ -20,9 +28,10 @@ final class AppModel {
         .environment(preferences)
         .environment(spaces)
         .environment(injection)
+        .environment(self)
     )
     let window = NSWindow(contentViewController: controller)
-    window.title = "Spaces Renamer Settings"
+    window.title = "General"
     window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
     window.setContentSize(NSSize(width: 780, height: 520))
     window.minSize = NSSize(width: 680, height: 440)

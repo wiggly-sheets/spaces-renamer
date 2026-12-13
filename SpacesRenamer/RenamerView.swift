@@ -7,7 +7,7 @@ struct RenamerView: View {
   @Environment(AppModel.self) private var appModel
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: 16) {
       HStack {
         VStack(alignment: .leading, spacing: 2) {
           Text(namingModeSubtitle)
@@ -47,6 +47,7 @@ struct RenamerView: View {
             .lineLimit(1)
             .frame(maxWidth: 200)
         }
+        .help("Switch profile (\u{2318}1-\u{2318}9)")
         Button {
           appModel.openSettings(preferences: preferences, spaces: spaces, injection: injection)
         } label: {
@@ -54,27 +55,27 @@ struct RenamerView: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
-        .help("Settings")
+        .accessibilityLabel("Settings")
+        .help("Settings (\u{2318},)")
         .keyboardShortcut(",", modifiers: .command)
       }
-      .padding(16)
-      .glassBackground(in: .rect(cornerRadius: 12), interactive: true)
 
       if let error = spaces.errorMessage {
-        VStack(spacing: 10) {
-          Image(systemName: "rectangle.3.group")
-            .font(.largeTitle)
-            .foregroundStyle(.secondary)
-          Text("Spaces unavailable")
-            .font(.headline)
-          Text(error)
-            .font(.callout)
-            .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(16)
-        .glassBackground(in: .rect(cornerRadius: 12))
+        ContentUnavailableView(
+          "Spaces unavailable",
+          systemImage: "rectangle.3.group",
+          description: Text(error)
+        )
+        .frame(maxWidth: .infinity)
+      } else if spaces.snapshot.isEmpty {
+        ContentUnavailableView(
+          "No Spaces",
+          systemImage: "rectangle.3.group",
+          description: Text("Spaces will appear here once macOS reports them.")
+        )
+        .frame(maxWidth: .infinity)
       } else {
+        ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           ForEach(spaces.snapshot) { display in
             VStack(alignment: .leading, spacing: 8) {
@@ -88,13 +89,13 @@ struct RenamerView: View {
                   SpaceCell(space: space)
                 }
               }
-              .glassEffectContainer()
             }
           }
         }
+        .frame(maxHeight: 560)
       }
     }
-    .padding(16)
+    .padding(20)
     .frame(minWidth: 500)
     .onAppear {
       spaces.refresh(

@@ -26,27 +26,43 @@ struct SpaceCell: View {
         if let sourceDescription {
           Text(sourceDescription)
             .lineLimit(1)
-            .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
       }
       TextField("Unnamed", text: $draft)
         .textFieldStyle(.roundedBorder)
         .disabled(preferences.namingMode != .manual)
+        .accessibilityLabel("Name for Space \(space.index)")
         .focused($focused, equals: space.id)
         .onSubmit { preferences.setName(draft, for: space.id) }
     }
     .padding(12)
-    .glassBackground(in: .rect(cornerRadius: 10), fallbackMaterial: .quaternary)
-    .onAppear { draft = preferences.name(for: space.id) }
-    .onChange(of: preferences.activeProfileID) { _, _ in draft = preferences.name(for: space.id) }
-    .onChange(of: preferences.namingMode) { _, _ in draft = preferences.name(for: space.id) }
+    .settingsCard(cornerRadius: 10)
+    .contextMenu {
+      if preferences.namingMode == .manual {
+        Button("Edit Name") { focused = space.id }
+      }
+    }
+    .onAppear { syncDraft() }
+    .onChange(of: preferences.activeProfileID) { _, _ in syncDraftIfNotFocused() }
+    .onChange(of: preferences.namingMode) { _, _ in syncDraftIfNotFocused() }
+    .onChange(of: space) { _, _ in syncDraftIfNotFocused() }
     .onDisappear {
       if preferences.namingMode == .manual {
         preferences.setName(draft, for: space.id)
       }
     }
     .id(space.id)
+  }
+
+  private func syncDraft() {
+    draft = preferences.name(for: space.id)
+  }
+
+  private func syncDraftIfNotFocused() {
+    guard focused != space.id else { return }
+    syncDraft()
   }
 
   private var sourceDescription: String? {
