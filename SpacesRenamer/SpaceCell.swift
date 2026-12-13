@@ -8,6 +8,7 @@ struct SpaceCell: View {
   var displayName: String? = nil
   @State private var draft = ""
   @State private var lastSyncedDraft = ""
+  @State private var syncedProfileID: UUID?
   @FocusState private var focused: String?
 
   var body: some View {
@@ -37,10 +38,7 @@ struct SpaceCell: View {
         .disabled(preferences.namingMode != .manual)
         .accessibilityLabel(accessibilityName)
         .focused($focused, equals: space.id)
-        .onSubmit {
-          preferences.setName(draft, for: space.id)
-          lastSyncedDraft = draft
-        }
+        .onSubmit { saveDraft() }
     }
     .padding(12)
     .settingsCard(cornerRadius: 10)
@@ -53,19 +51,22 @@ struct SpaceCell: View {
     .onChange(of: preferences.activeProfileID) { _, _ in syncDraftIfNotFocused() }
     .onChange(of: preferences.namingMode) { _, _ in syncDraftIfNotFocused() }
     .onChange(of: space) { _, _ in syncDraftIfNotFocused() }
-    .onDisappear {
-      if preferences.namingMode == .manual {
-        // shortcut: a draft edited in an earlier incarnation of this cell
-        // (renumbered Space) saves under the current id; upgrade if seen.
-        preferences.setName(draft, for: space.id)
-        lastSyncedDraft = draft
-      }
-    }
+    .onDisappear { saveDraft() }
     .id(space.id)
   }
 
   private func syncDraft() {
     draft = preferences.name(for: space.id)
+    lastSyncedDraft = draft
+    syncedProfileID = preferences.activeProfileID
+  }
+
+  /// A dirty draft survives a profile switch untouched; it still belongs
+  /// to the profile it was synced from, so save it there, never into
+  /// whichever profile happens to be active when the save fires.
+  private func saveDraft() {
+    guard preferences.namingMode == .manual, let syncedProfileID else { return }
+    preferences.applyNames([space.id: draft], toProfile: syncedProfileID)
     lastSyncedDraft = draft
   }
 
