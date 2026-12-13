@@ -252,6 +252,32 @@ final class PreferencesStoreTests: XCTestCase {
     XCTAssertEqual(store.activeProfileID, store.profiles[0].id)
   }
 
+  func testRestoreProfileReinsertsAtIndexAndRestoresNames() {
+    let store = makeStore()
+    let workID = store.activeProfileID
+    store.setName("Code", for: "space-a")
+    let snapshot = store.profiles[0]
+    let homeID = store.profiles[1].id
+
+    store.deleteProfile(workID)
+    XCTAssertEqual(store.profiles.map(\.name), ["Home"])
+    XCTAssertEqual(store.activeProfileID, homeID)
+
+    store.restoreProfile(snapshot, at: 0, activate: true)
+    XCTAssertEqual(store.profiles.map(\.name), ["Work", "Home"])
+    XCTAssertEqual(store.activeProfileID, workID)
+    XCTAssertEqual(store.name(for: "space-a"), "Code")
+
+    // Double restore is a no-op.
+    store.restoreProfile(snapshot, at: 0, activate: true)
+    XCTAssertEqual(store.profiles.count, 2)
+
+    // Out-of-range index clamps to the end; inactive restore keeps active.
+    store.restoreProfile(SpaceProfile(name: "Games"), at: 99, activate: false)
+    XCTAssertEqual(store.profiles.map(\.name), ["Work", "Home", "Games"])
+    XCTAssertEqual(store.activeProfileID, workID)
+  }
+
   // MARK: - Live dock-domain publication
 
   func testNamesPublishToTheInjectedDomain() throws {

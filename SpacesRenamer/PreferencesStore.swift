@@ -203,9 +203,11 @@ final class PreferencesStore {
   /// A profile whose id already exists is ignored, so a double undo is safe.
   func restoreProfile(_ profile: SpaceProfile, at index: Int, activate: Bool) {
     guard !profiles.contains(where: { $0.id == profile.id }) else { return }
-    profiles.insert(profile, at: max(0, min(index, profiles.count)))
+    var restored = profile
+    restored.name = uniqueProfileName(restored.name, excluding: restored.id)
+    profiles.insert(restored, at: max(0, min(index, profiles.count)))
     if activate {
-      activeProfileID = profile.id
+      activeProfileID = restored.id
     }
     persistAndNotify()
   }

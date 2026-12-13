@@ -27,31 +27,48 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
 struct SettingsView: View {
   @Environment(PreferencesStore.self) private var preferences
   @Environment(SpaceStore.self) private var spaces
-  @State private var selection: SettingsSection? = .general
+  @Environment(AppModel.self) private var appModel
+  @AppStorage("settingsSection") private var storedSectionRaw = SettingsSection.general.rawValue
+  @State private var selection: SettingsSection?
+
+  private var currentSection: SettingsSection {
+    selection ?? SettingsSection(rawValue: storedSectionRaw) ?? .general
+  }
 
   var body: some View {
     NavigationSplitView {
       List(SettingsSection.allCases, selection: $selection) { section in
         Label(section.rawValue, systemImage: section.icon)
+          .tag(section)
       }
       .listStyle(.sidebar)
       .navigationSplitViewColumnWidth(min: 180, ideal: 190)
     } detail: {
       Group {
-        switch selection ?? .general {
+        switch currentSection {
         case .general: GeneralSettingsView()
         case .spaces: SpaceSettingsView()
         case .profiles: ProfileSettingsView()
         case .hotkey: HotkeySettingsView()
         case .automatic: AutomaticNamingSettingsView()
         case .injection: InjectionSettingsView()
-        case .diagnostics:
-          SettingsPage(title: "Diagnostics", subtitle: "Check the injection environment") {
-            DiagnosticsView()
-          }
+        case .diagnostics: DiagnosticsView()
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+    .onAppear {
+      if selection == nil {
+        selection = SettingsSection(rawValue: storedSectionRaw) ?? .general
+      }
+      appModel.settingsWindow?.title = currentSection.rawValue
+      // Nothing opens focused: no focus ring or selected text on entry.
+      appModel.settingsWindow?.makeFirstResponder(nil)
+    }
+    .onChange(of: selection) { _, newValue in
+      guard let newValue else { return }
+      storedSectionRaw = newValue.rawValue
+      appModel.settingsWindow?.title = newValue.rawValue
     }
   }
 }
@@ -60,94 +77,76 @@ private struct InjectionSettingsView: View {
   @Environment(PreferencesStore.self) private var preferences
   @Environment(InjectionManager.self) private var injection
   @State private var showsDetails = false
+  @State private var showsRemoveConfirmation = false
 
-  /// Plain-language explanation of the MIP injection path, shown on the info icon.
+  /// Plain-language explanation of the MIP injection path, shown as the
+  /// Method section footer so it stays discoverable without hover.
   private static let methodHelp = """
     The app installs its MIP loader in your Application Support folder, then briefly sets DYLD_INSERT_LIBRARIES and restarts Dock or WindowManager. MIP loads the renaming hook only into Dock and WindowManager; no other app sees it. No admin password, no background service, and no boot-argument change. Activate again after a restart of your Mac or of the host.
     """
 
   var body: some View {
-    SettingsPage(
-      title: "Injection",
-      subtitle: "Keep the Dock hook loaded without a personal startup script"
-    ) {
-      HStack(alignment: .top, spacing: 12) {
-        Image(systemName: injection.state.symbol)
-          .font(.title2)
-          .foregroundStyle(statusColor)
-        VStack(alignment: .leading, spacing: 4) {
-          Text(injection.state.title).font(.headline)
-          Text(injection.state.detail)
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .textSelection(.enabled)
+    Form {
+      Section {
+        HStack(alignment: .top, spacing: 12) {
+          Image(systemName: injection.state.symbol)
+            .font(.title2)
+            .foregroundStyle(statusColor)
+          VStack(alignment: .leading, spacing: 4) {
+            Text(injection.state.title).font(.headline)
+            Text(injection.state.detail)
+              .font(.callout)
+              .foregroundStyle(.secondary)
+              .textSelection(.enabled)
+          }
         }
       }
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
 
       if let warning = injection.prerequisitesWarning {
-        Label(warning, systemImage: "exclamationmark.triangle")
-          .font(.callout)
-          .foregroundStyle(.orange)
-          .padding(12)
-          .settingsCard(cornerRadius: 10)
-      }
-
-      Divider()
-
-      VStack(alignment: .leading, spacing: 12) {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-          Text("Injection method: MIP loader")
-          Image(systemName: "info.circle")
-            .foregroundStyle(.secondary)
-            .help(Self.methodHelp)
+        Section {
+          Label(warning, systemImage: "exclamationmark.triangle")
+            .font(.callout)
+            .foregroundStyle(.orange)
         }
       }
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
 
-      HStack(spacing: 12) {
-        Button {
-          if injection.state == .active {
-            preferences.setAutomaticInjectionEnabled(false)
-            injection.deactivate()
-          } else {
-            preferences.setInjectionConsent(true)
-            injection.injectNow()
-          }
-        } label: {
-          Text(injection.state == .active ? "Deactivate" : "Activate")
-        }
-        .buttonStyle(.borderedProminent)
-        .disabled(injection.operationInProgress)
+      Section {
+        LabeledContent("Injection method", value: "MIP loader")
+      } footer: {
+        Text(Self.methodHelp)
+      }
 
-        if injection.runtimeInstalled == true {
-          Button(role: .destructive) {
-            injection.uninstallMIPRuntime()
+      Section {
+        HStack(spacing: 12) {
+          Button {
+            if injection.state == .active {
+              preferences.setAutomaticInjectionEnabled(false)
+              injection.deactivate()
+            } else {
+              preferences.setInjectionConsent(true)
+              injection.injectNow()
+            }
           } label: {
-            Label("Remove injection runtime", systemImage: "trash")
+            Text(injection.state == .active ? "Deactivate" : "Activate")
           }
-          .controlSize(.small)
+          .buttonStyle(.borderedProminent)
           .disabled(injection.operationInProgress)
-          .help("Removes the private runtime in \(Injector.privateMIPRoot). It stays in the app, so it can be installed again.")
+
+          if injection.runtimeInstalled == true {
+            Button(role: .destructive) {
+              showsRemoveConfirmation = true
+            } label: {
+              Label("Remove injection runtime", systemImage: "trash")
+            }
+            .controlSize(.small)
+            .disabled(injection.operationInProgress)
+            .help("Removes the private runtime in \(Injector.privateMIPRoot). It stays in the app, so it can be installed again.")
+          }
         }
       }
 
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 8) {
-          Text("Launch Spaces Renamer at login")
-          Spacer()
-          Text(preferences.loginItemEnabled ? "On" : "Off")
-            .foregroundStyle(.secondary)
-        }
-        .help("Controlled in General. The app re-injects automatically when it is running.")
-      }
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
-
-      DisclosureGroup("Details", isExpanded: $showsDetails) {
-        ScrollView {
+      Section {
+        DisclosureGroup("Details", isExpanded: $showsDetails) {
           VStack(alignment: .leading, spacing: 4) {
             Text(injection.runtimeSummary)
               .font(.caption)
@@ -166,11 +165,20 @@ private struct InjectionSettingsView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxHeight: 120)
+        .font(.callout)
       }
-      .font(.callout)
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
+    }
+    .formStyle(.grouped)
+    .confirmationDialog(
+      "Remove injection runtime?",
+      isPresented: $showsRemoveConfirmation
+    ) {
+      Button("Remove Runtime", role: .destructive) {
+        injection.uninstallMIPRuntime()
+      }
+      Button("Cancel", role: .cancel) {}
+    } message: {
+      Text("This removes the private injection runtime at \(Injector.privateMIPRoot). The runtime stays in the app and can be installed again.")
     }
   }
 
@@ -189,52 +197,45 @@ private struct SpaceSettingsView: View {
   @Environment(SpaceStore.self) private var spaces
 
   var body: some View {
-    SettingsPage(
-      title: "Spaces",
-      subtitle: "Rename Spaces in the active profile without using the menu bar"
-    ) {
-      HStack {
-        Label(preferences.activeProfile.name, systemImage: "person.crop.rectangle.stack")
-          .font(.headline)
-        Spacer()
+    Form {
+      Section {
+        LabeledContent("Active profile", value: preferences.activeProfile.name)
+      } footer: {
         if preferences.namingMode != .manual {
           Text("Switch to Manual Profiles to edit")
-            .font(.callout)
-            .foregroundStyle(.secondary)
         }
       }
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
 
       if let error = spaces.errorMessage {
-        Label(error, systemImage: "exclamationmark.triangle")
-          .foregroundStyle(.red)
-          .padding(12)
-          .settingsCard(cornerRadius: 10)
+        Section {
+          Label(error, systemImage: "exclamationmark.triangle")
+            .foregroundStyle(.red)
+        }
+      } else if spaces.snapshot.isEmpty {
+        Section {
+          Text("No Spaces reported yet.")
+            .foregroundStyle(.secondary)
+        }
       } else {
-        ScrollView {
-          VStack(alignment: .leading, spacing: 16) {
-            ForEach(spaces.snapshot) { display in
-              VStack(alignment: .leading, spacing: 8) {
-                if spaces.snapshot.count > 1 {
-                  Text(display.name)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                }
-                LazyVGrid(
-                  columns: [GridItem(.adaptive(minimum: 190), spacing: 12)],
-                  spacing: 12
-                ) {
-                  ForEach(display.spaces) { space in
-                    SpaceCell(space: space)
-                  }
-                }
+        ForEach(spaces.snapshot) { display in
+          Section {
+            LazyVGrid(
+              columns: [GridItem(.adaptive(minimum: 190), spacing: 12)],
+              spacing: 12
+            ) {
+              ForEach(display.spaces) { space in
+                SpaceCell(space: space)
               }
+            }
+          } header: {
+            if spaces.snapshot.count > 1 {
+              Text(display.name)
             }
           }
         }
       }
     }
+    .formStyle(.grouped)
     .onAppear {
       spaces.refresh(
         for: preferences.namingMode,
@@ -251,63 +252,47 @@ private struct GeneralSettingsView: View {
   @Environment(PreferencesStore.self) private var preferences
 
   var body: some View {
-    SettingsPage(title: "General", subtitle: "Menu bar, startup, and installation") {
-      Toggle("Show menu bar item", isOn: Binding(
-        get: { preferences.showMenuBarIcon },
-        set: { preferences.setShowMenuBarIcon($0) }
-      ))
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
+    Form {
+      Section {
+        Toggle("Show menu bar item", isOn: Binding(
+          get: { preferences.showMenuBarIcon },
+          set: { preferences.setShowMenuBarIcon($0) }
+        ))
+        .controlSize(.mini)
 
-      Text("If hidden, reopen Spaces Renamer from Applications to show Settings.")
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 16)
-
-      Picker("Menu bar display", selection: Binding(
-        get: { preferences.menuBarDisplayMode },
-        set: { preferences.setMenuBarDisplayMode($0) }
-      )) {
-        ForEach(MenuBarDisplayMode.allCases) { mode in
-          Text(mode.title).tag(mode)
+        Picker("Menu bar display", selection: Binding(
+          get: { preferences.menuBarDisplayMode },
+          set: { preferences.setMenuBarDisplayMode($0) }
+        )) {
+          ForEach(MenuBarDisplayMode.allCases) { mode in
+            Text(mode.title).tag(mode)
+          }
         }
+        .pickerStyle(.radioGroup)
+        .disabled(!preferences.showMenuBarIcon)
+      } footer: {
+        Text("If hidden, reopen Spaces Renamer from Applications to show Settings. Show the Spaces Renamer symbol, the current name such as \"Code,\" or its number and name such as \"1. Code.\"")
       }
-      .pickerStyle(.radioGroup)
-      .disabled(!preferences.showMenuBarIcon)
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
 
-      Text("Show the Spaces Renamer symbol, the current name such as \"Code,\" or its number and name such as \"1. Code.\"")
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 16)
+      Section {
+        Toggle("Show Space change HUD", isOn: Binding(
+          get: { preferences.showSpaceChangeHUD },
+          set: { preferences.setShowSpaceChangeHUD($0) }
+        ))
+        .controlSize(.mini)
+      } footer: {
+        Text("Briefly show the current Space's name on every display when you switch Spaces.")
+      }
 
-      Divider()
+      Section {
+        Toggle("Launch Spaces Renamer at login", isOn: Binding(
+          get: { preferences.loginItemEnabled },
+          set: { preferences.setLoginItemEnabled($0) }
+        ))
+        .controlSize(.mini)
+      }
 
-      Toggle("Show Space change HUD", isOn: Binding(
-        get: { preferences.showSpaceChangeHUD },
-        set: { preferences.setShowSpaceChangeHUD($0) }
-      ))
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
-
-      Text("Briefly show the current Space's name on every display when you switch Spaces.")
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 16)
-
-      Divider()
-
-      Toggle("Launch Spaces Renamer at login", isOn: Binding(
-        get: { preferences.loginItemEnabled },
-        set: { preferences.setLoginItemEnabled($0) }
-      ))
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
-
-      Divider()
-
-      VStack(alignment: .leading, spacing: 8) {
+      Section {
         HStack {
           VStack(alignment: .leading, spacing: 4) {
             Text(NativeAppManagement.isInApplicationsFolder ? "Installed in Applications" : "App location")
@@ -326,16 +311,15 @@ private struct GeneralSettingsView: View {
           }
         }
       }
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
 
       if let error = preferences.lastError {
-        Label(error, systemImage: "exclamationmark.triangle")
-          .foregroundStyle(.red)
-          .padding(12)
-          .settingsCard(cornerRadius: 10)
+        Section {
+          Label(error, systemImage: "exclamationmark.triangle")
+            .foregroundStyle(.red)
+        }
       }
     }
+    .formStyle(.grouped)
   }
 }
 
@@ -343,9 +327,15 @@ private struct ProfileSettingsView: View {
   @Environment(PreferencesStore.self) private var preferences
   @State private var selectedProfileID: UUID?
   @State private var editedName = ""
+  @State private var deletedProfile: SpaceProfile?
+  @State private var deletedIndex = 0
+  @State private var deletedWasActive = false
 
+  // Master-list + editor layout: a grouped Form cannot host a selectable
+  // list beside its editor, so Profiles keeps this split (documented
+  // deviation); every other section is a grouped Form.
   var body: some View {
-    SettingsPage(title: "Profiles", subtitle: "Use different desktop names for work, home, or any context") {
+    VStack(alignment: .leading, spacing: 0) {
       HStack(alignment: .top, spacing: 18) {
         List(selection: $selectedProfileID) {
           ForEach(preferences.profiles) { profile in
@@ -367,6 +357,7 @@ private struct ProfileSettingsView: View {
         VStack(alignment: .leading, spacing: 14) {
           TextField("Profile name", text: $editedName)
             .textFieldStyle(.roundedBorder)
+            .accessibilityLabel("Profile name")
             .onSubmit { saveSelectedName() }
           Button("Make Active") {
             if let selectedProfileID { preferences.activateProfile(selectedProfileID) }
@@ -388,10 +379,7 @@ private struct ProfileSettingsView: View {
               Label("Add", systemImage: "plus")
             }
             Button(role: .destructive) {
-              if let selectedProfileID {
-                preferences.deleteProfile(selectedProfileID)
-                self.selectedProfileID = preferences.activeProfileID
-              }
+              deleteSelectedProfile()
             } label: {
               Label("Delete", systemImage: "trash")
             }
@@ -401,12 +389,36 @@ private struct ProfileSettingsView: View {
         .padding(16)
         .settingsCard(cornerRadius: 12)
       }
+      .padding(20)
+
+      if let deletedProfile {
+        HStack(spacing: 10) {
+          Label("Deleted \"\(deletedProfile.name)\"", systemImage: "trash")
+          Spacer()
+          Button("Undo") { undoDelete() }
+          Button("Dismiss") { self.deletedProfile = nil }
+        }
+        .padding(12)
+        .settingsCard(cornerRadius: 10)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
+      }
+
+      Spacer(minLength: 0)
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .onAppear {
       selectedProfileID = preferences.activeProfileID
       updateDraftName()
     }
-    .onChange(of: selectedProfileID) { _, _ in updateDraftName() }
+    .onChange(of: selectedProfileID) { oldID, _ in
+      // Save the outgoing profile's name edit before loading the new draft,
+      // or switching selection would silently discard it.
+      if let oldID {
+        preferences.renameProfile(oldID, to: editedName)
+      }
+      updateDraftName()
+    }
   }
 
   private func updateDraftName() {
@@ -418,35 +430,55 @@ private struct ProfileSettingsView: View {
     preferences.renameProfile(selectedProfileID, to: editedName)
     updateDraftName()
   }
+
+  private func deleteSelectedProfile() {
+    guard let selectedProfileID,
+          let index = preferences.profiles.firstIndex(where: { $0.id == selectedProfileID })
+    else { return }
+    var snapshot = preferences.profiles[index]
+    let trimmed = editedName.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmed.isEmpty {
+      snapshot.name = trimmed
+    }
+    deletedProfile = snapshot
+    deletedIndex = index
+    deletedWasActive = preferences.activeProfileID == selectedProfileID
+    preferences.deleteProfile(selectedProfileID)
+    self.selectedProfileID = preferences.activeProfileID
+  }
+
+  private func undoDelete() {
+    guard let deletedProfile else { return }
+    preferences.restoreProfile(deletedProfile, at: deletedIndex, activate: deletedWasActive)
+    selectedProfileID = deletedProfile.id
+    self.deletedProfile = nil
+  }
 }
 
 private struct HotkeySettingsView: View {
   @Environment(PreferencesStore.self) private var preferences
 
   var body: some View {
-    SettingsPage(title: "Hotkey", subtitle: "Toggle the Spaces Renamer popover from anywhere") {
-      HStack {
-        Text("Shortcut")
-          .frame(width: 80, alignment: .leading)
-        HotkeyRecorder(value: Binding(
-          get: { preferences.hotkey },
-          set: { preferences.updateHotkey($0) }
-        ))
-        .frame(width: 220, height: 32)
+    Form {
+      Section {
+        LabeledContent("Shortcut") {
+          HotkeyRecorder(value: Binding(
+            get: { preferences.hotkey },
+            set: { preferences.updateHotkey($0) }
+          ))
+          .frame(width: 220)
+        }
+      } footer: {
+        Text("Click the recorder, then press a shortcut containing at least one modifier. Press Escape to cancel. Changes apply immediately.")
       }
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
 
-      Button("Restore Default") {
-        preferences.updateHotkey(HotkeyPreference())
+      Section {
+        Button("Restore Default") {
+          preferences.updateHotkey(HotkeyPreference())
+        }
       }
-      .padding(.horizontal, 16)
-
-      Text("Click the recorder, then press a shortcut containing at least one modifier. Press Escape to cancel. Changes apply immediately.")
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 16)
     }
+    .formStyle(.grouped)
   }
 }
 
@@ -459,6 +491,7 @@ private struct HotkeyRecorder: NSViewRepresentable {
 
   func makeNSView(context: Context) -> HotkeyRecorderButton {
     let button = HotkeyRecorderButton()
+    button.setAccessibilityLabel("Shortcut recorder")
     button.value = value
     button.onRecord = { context.coordinator.record($0) }
     return button
@@ -597,95 +630,81 @@ private struct AutomaticNamingSettingsView: View {
   @Environment(SpaceStore.self) private var spaces
 
   var body: some View {
-    SettingsPage(title: "Naming", subtitle: "Choose where desktop names come from") {
-      Picker("Naming mode", selection: Binding(
-        get: { preferences.namingMode },
-        set: { preferences.setNamingMode($0) }
-      )) {
-        ForEach(NamingMode.allCases) { mode in
-          VStack(alignment: .leading) {
-            Text(mode.title)
-            Text(mode.summary)
-              .font(.caption)
-              .foregroundStyle(.secondary)
+    Form {
+      Section {
+        Picker("Naming mode", selection: Binding(
+          get: { preferences.namingMode },
+          set: { preferences.setNamingMode($0) }
+        )) {
+          ForEach(NamingMode.allCases) { mode in
+            VStack(alignment: .leading) {
+              Text(mode.title)
+              Text(mode.summary)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .tag(mode)
           }
-          .tag(mode)
         }
+        .pickerStyle(.radioGroup)
+      } footer: {
+        Text(modeExplanation)
       }
-      .pickerStyle(.radioGroup)
-      .padding(16)
-      .settingsCard(cornerRadius: 12)
-
-      Text(modeExplanation)
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 16)
 
       if preferences.namingMode == .applications {
-        Toggle("List each window separately", isOn: Binding(
-          get: { preferences.showDuplicateApplications },
-          set: { preferences.setShowDuplicateApplications($0) }
-        ))
-        .padding(16)
-        .settingsCard(cornerRadius: 12)
-
-        Text("When enabled, two Safari windows appear as \"Safari · Safari.\" Off by default.")
-          .font(.callout)
-          .foregroundStyle(.secondary)
-          .padding(.horizontal, 16)
+        Section {
+          Toggle("List each window separately", isOn: Binding(
+            get: { preferences.showDuplicateApplications },
+            set: { preferences.setShowDuplicateApplications($0) }
+          ))
+          .controlSize(.mini)
+        } footer: {
+          Text("When enabled, two Safari windows appear as \"Safari \u{00B7} Safari.\" Off by default.")
+        }
       }
 
       if preferences.namingMode != .manual {
-        Toggle("Name empty Spaces \"Empty\"", isOn: Binding(
-          get: { preferences.showEmptySpaces },
-          set: { preferences.setShowEmptySpaces($0) }
-        ))
-        .padding(16)
-        .settingsCard(cornerRadius: 12)
+        Section {
+          Toggle("Name empty Spaces \"Empty\"", isOn: Binding(
+            get: { preferences.showEmptySpaces },
+            set: { preferences.setShowEmptySpaces($0) }
+          ))
+          .controlSize(.mini)
+        } footer: {
+          Text("A Space with no windows and no profile name shows \"Empty\" instead of \"Desktop N.\"")
+        }
 
-        Text("A Space with no windows and no profile name shows \"Empty\" instead of \"Desktop N.\"")
-          .font(.callout)
-          .foregroundStyle(.secondary)
-          .padding(.horizontal, 16)
-
-        Divider()
-
-        YabaiStatusView()
-          .padding(16)
-          .settingsCard(cornerRadius: 12)
-      }
-
-      Divider()
-
-      Text("Preview")
-        .font(.headline)
-        .padding(.horizontal, 16)
-
-      VStack(alignment: .leading, spacing: 8) {
-        ForEach(spaces.snapshot.flatMap(\.spaces)) { space in
-          HStack {
-            Text("Space \(space.index)")
-              .frame(width: 72, alignment: .leading)
-            Spacer()
-            if preferences.namingMode == .manual {
-              TextField("Unnamed", text: Binding(
-                get: { preferences.name(for: space.id) },
-                set: { preferences.setName($0, for: space.id) }
-              ))
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 260)
-              .accessibilityLabel("Name for Space \(space.index)")
-            } else {
-              Text(previewName(for: space))
-                .foregroundStyle(.secondary)
-            }
-          }
-          .padding(12)
-          .settingsCard(cornerRadius: 10)
+        Section {
+          YabaiStatusView()
+        } header: {
+          Text("Yabai")
         }
       }
-      .padding(.horizontal, 16)
+
+      Section {
+        if preferences.namingMode != .manual {
+          if spaces.snapshot.isEmpty {
+            Text("No Spaces reported yet.")
+              .foregroundStyle(.secondary)
+          } else {
+            ForEach(spaces.snapshot.flatMap(\.spaces)) { space in
+              HStack {
+                Text("Space \(space.index)")
+                Spacer()
+                Text(previewName(for: space))
+                  .foregroundStyle(.secondary)
+              }
+            }
+          }
+        } else {
+          Text("Rename Spaces in the Spaces section or the menu-bar popover.")
+            .foregroundStyle(.secondary)
+        }
+      } header: {
+        Text("Preview")
+      }
     }
+    .formStyle(.grouped)
   }
 
   private var modeExplanation: String {
@@ -723,12 +742,12 @@ private struct YabaiStatusView: View {
           .foregroundStyle(.secondary)
       } else if yabaiResponding {
         Label("yabai is running", systemImage: "checkmark.circle.fill")
-          .foregroundColor(.green)
+          .foregroundStyle(.green)
           .font(.callout)
       } else {
         VStack(alignment: .leading, spacing: 4) {
           Label("yabai not responding", systemImage: "xmark.circle.fill")
-            .foregroundColor(.red)
+            .foregroundStyle(.red)
             .font(.callout)
           Text("Automatic naming requires yabai. Install or start it: https://github.com/koekeishiya/yabai")
             .font(.caption)
@@ -770,31 +789,5 @@ private struct YabaiStatusView: View {
     ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"].first {
       FileManager.default.isExecutableFile(atPath: $0)
     }
-  }
-}
-
-private struct SettingsPage<Content: View>: View {
-  let title: String
-  let subtitle: String
-  @ViewBuilder let content: Content
-
-  init(title: String, subtitle: String, @ViewBuilder content: () -> Content) {
-    self.title = title
-    self.subtitle = subtitle
-    self.content = content()
-  }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 18) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(title).font(.title.bold())
-        Text(subtitle).foregroundStyle(.secondary)
-      }
-      content
-      Spacer(minLength: 0)
-    }
-    .padding(24)
-    .frame(maxWidth: 760, alignment: .leading)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 }
