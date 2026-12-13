@@ -92,10 +92,11 @@ struct RenamerView: View {
             }
           }
         }
-        .frame(maxHeight: 560)
       }
+      .frame(maxHeight: 560)
     }
-    .padding(20)
+  }
+  .padding(20)
     .frame(minWidth: 500)
     .onAppear {
       spaces.refresh(
