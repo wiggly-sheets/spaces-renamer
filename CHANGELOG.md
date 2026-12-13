@@ -15,6 +15,7 @@
 - A profile name typed but not submitted is no longer lost when switching profiles, and generated names in the popover stay current when windows change.
 - A profile name typed but not submitted is also saved when leaving the Profiles Settings section, a popover name edit is no longer discarded when the Space snapshot refreshes after Tabbing away from the field (and saves to the profile it started in after a profile switch), and profile Undo now survives switching Settings sections and multiple deletions.
 - The build version no longer carries a `-dirty` suffix from uncommitted changes, so the injected payload and the app always report the same version.
+- Closing the popover or leaving the Spaces Settings section no longer rewrites a Space name from an untouched cell, so edits made in the config file while the cell was open survive.
 
 ## [2.0.0] - 2026-11-22
 

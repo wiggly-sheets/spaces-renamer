@@ -61,11 +61,14 @@ struct SpaceCell: View {
     syncedProfileID = preferences.activeProfileID
   }
 
-  /// A dirty draft survives a profile switch untouched; it still belongs
-  /// to the profile it was synced from, so save it there, never into
-  /// whichever profile happens to be active when the save fires.
+  /// Only a dirty draft ever saves. A clean draft is already stored (or
+  /// came from generated mode), and the stored value may have moved
+  /// externally since the sync, e.g. via the config file; rewriting it
+  /// would silently revert that edit. A dirty draft survives a profile
+  /// switch untouched; it still belongs to the profile it was synced
+  /// from, so save it there, never into whichever profile is active now.
   private func saveDraft() {
-    guard preferences.namingMode == .manual, let syncedProfileID else { return }
+    guard preferences.namingMode == .manual, draft != lastSyncedDraft, let syncedProfileID else { return }
     preferences.applyNames([space.id: draft], toProfile: syncedProfileID)
     lastSyncedDraft = draft
   }
