@@ -11,7 +11,6 @@
 
 ### Changed
 
-- The Xcode project is generated from `project.yml` with XcodeGen; `make project` refreshes it.
 - The injected Dock bundle now builds as a full Swift Package Manager dynamic library (`make plugin` runs `swift build --arch arm64e`); the Xcode project and `project.yml` are removed. Clang analysis runs over the sources directly.
 
 ### Fixed

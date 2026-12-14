@@ -202,7 +202,10 @@ git diff --check
 For injected-code changes, also run the Clang static analyzer:
 
 ```bash
-clang --analyze -fmodules --sysroot "$(xcrun --show-sdk-path)" spaces-renamer/*.m
+clang --analyze -fmodules --sysroot "$(xcrun --show-sdk-path)" spaces-renamer/*.m > /tmp/clang-analyze.log 2>&1
+cat /tmp/clang-analyze.log
+rm -f *.plist
+if grep 'warning:' /tmp/clang-analyze.log | grep -v 'nullability.NullPassedToNonnull' | grep -q .; then echo 'clang analyzer reported warnings' >&2; exit 1; fi
 ```
 
 ## Application Behavior
