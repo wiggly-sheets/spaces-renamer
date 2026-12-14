@@ -92,6 +92,9 @@ struct RenamerView: View {
           }
         }
       }
+      // MenuBarExtra .window sizes to fitting size, and a bare ScrollView
+      // reports ~zero height there. fixedSize makes it report content height.
+      .fixedSize(horizontal: false, vertical: true)
       .frame(maxHeight: 560)
     }
   }
