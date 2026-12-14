@@ -117,7 +117,7 @@ version, is the constraint.
   - `run` installs the app into `~/Applications` and launches it; `install`
     only copies it. The app treats `/Applications` and `~/Applications` alike.
   - `app` builds the SwiftPM package via xcodebuild for `arm64` and
-    hand-assembles the app bundle; `plugin` stays xcodebuild (`arm64e`).
+    hand-assembles the app bundle; `plugin` is a SwiftPM dynamic library built for `arm64e`.
   - `build-all` builds both products, refreshes the tracked payload and runs
     architecture verification.
   - `release-artifacts` writes the disk image and the checksum file next to
@@ -162,7 +162,7 @@ Expected architectures:
 
 `make app` builds the SwiftPM package with xcodebuild in one pass for `arm64`
 and hand-assembles the app bundle at `.build/SpacesRenamer.app`.
-`make bundle` assembles the MIP bundle. `make plugin` stays xcodebuild.
+`make bundle` assembles the MIP bundle. `make plugin` builds the SwiftPM dynamic library for `arm64e`.
 
 The app build is a single xcodebuild pass:
 
@@ -185,9 +185,9 @@ updates that payload, and runs architecture verification. It replaces the old
 `make universal` target: nothing is universal any more.
 
 The version of a build comes from the command line (`VERSION=1.0.0`), and a
-release takes it from the tag. `MARKETING_VERSION` in `spaces-renamer.xcodeproj`
-is a build setting that the Makefile overrides; it is not a second source of
-truth.
+release takes it from the tag. The plugin receives the version and build
+number as preprocessor defines from the Makefile; neither is a second source
+of truth.
 
 The build uses `CODE_SIGNING_ALLOWED=NO`, so local products are ad-hoc or
 linker-signed. Do not assume a stable Developer ID signature is present.
@@ -202,14 +202,7 @@ git diff --check
 For injected-code changes, also run the Clang static analyzer:
 
 ```bash
-xcodebuild \
-  -project spaces-renamer.xcodeproj \
-  -scheme spaces-renamer \
-  -configuration Release \
-  -derivedDataPath .build/Analyze \
-  CODE_SIGNING_ALLOWED=NO \
-  'ARCHS=arm64e' \
-  analyze
+clang --analyze -fmodules --sysroot "$(xcrun --show-sdk-path)" spaces-renamer/*.m
 ```
 
 ## Application Behavior

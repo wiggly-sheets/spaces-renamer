@@ -83,18 +83,6 @@ else
   fail=$((fail + 1))
   echo "FAIL - make app compiles the Icon Composer document"
 fi
-PROJECT="$ROOT/spaces-renamer.xcodeproj/project.pbxproj"
-assert_contains \
-  "the Xcode project references the Icon Composer document" \
-  "$(cat "$PROJECT")" \
-  '/* AppIcon.icon */'
-assert_contains \
-  "the Xcode project opens it as an Icon Composer document" \
-  "$(cat "$PROJECT")" \
-  'path = AppIcon.icon;'
-assert_absent \
-  "the Xcode project no longer references the legacy catalog" \
-  'Assets.xcassets' "$PROJECT"
 assert_pass \
   "the legacy asset catalog is gone" \
   test ! -e "$ROOT/SpacesRenamer/Assets.xcassets"

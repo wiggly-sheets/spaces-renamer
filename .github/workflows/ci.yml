@@ -34,12 +34,4 @@ jobs:
         run: make build-all
 
       - name: Analyze the injected Dock bundle
-        run: >-
-          xcodebuild
-          -project spaces-renamer.xcodeproj
-          -scheme spaces-renamer
-          -configuration Release
-          -derivedDataPath .build/Analyze
-          CODE_SIGNING_ALLOWED=NO
-          'ARCHS=arm64e'
-          analyze
+        run: clang --analyze -fmodules --sysroot "$(xcrun --show-sdk-path)" spaces-renamer/*.m

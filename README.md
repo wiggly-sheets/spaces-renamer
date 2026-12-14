@@ -293,10 +293,9 @@ make plugin             # Build the Dock bundle
 make package-injection  # Refresh the arm64e payload
 make bundle             # Assemble the MIP bundle
 make verify             # Verify the arm-only slices and embedded payload
-make project            # Regenerate spaces-renamer.xcodeproj from project.yml
 ```
 
-The Xcode project for the Dock bundle is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen); the generated project is committed so a clone builds without the tool. Run `make project` (`brew install xcodegen`) after changing the project structure.
+The Dock bundle is a SwiftPM dynamic library (`Package.swift` at the repo root, built for `arm64e`); `make plugin` builds it and copies the dylib into place. There is no Xcode project.
 
 The version comes from the tag and from nowhere else. `make release VERSION=1.0.0`
 moves `[Unreleased]` to that version, stamps it into the bundle, runs the tests,

@@ -101,7 +101,7 @@ assert_command "the legacy run.sh/dylinject layout must not be embedded" \
 
 # Build contracts: Apple silicon only, one app target, one build entry point.
 assert_fixed "the app target builds arm64 only" "ARCHS='arm64'" "$MAKEFILE"
-assert_fixed "the plugin target builds arm64e only" "'ARCHS=arm64e'" "$MAKEFILE"
+assert_fixed "the plugin target builds arm64e only" "--arch arm64e" "$MAKEFILE"
 assert_absent "the Makefile builds no Intel slice" "x86_64" "$MAKEFILE"
 assert_fixed "the build-all target exists" "build-all: app" "$MAKEFILE"
 

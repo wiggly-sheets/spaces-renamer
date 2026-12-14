@@ -27,9 +27,9 @@ release and creates the tag; the Release workflow in
    file name `SpacesRenamer-v1.0.0.dmg`.
 3. Commit and push the changelog.
 
-There is no version to bump in the Xcode project. `MARKETING_VERSION` in
-`spaces-renamer.xcodeproj` is a build setting that the Makefile overrides, and
-the tag is the only source of the version.
+There is no version to bump in any project file. The Makefile passes the tag
+version to the plugin as preprocessor defines, and the tag is the only source
+of the version.
 
 ## Apple silicon only
 

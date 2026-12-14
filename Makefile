@@ -4,9 +4,10 @@
 
 SHELL := /bin/bash
 
-PROJECT := spaces-renamer.xcodeproj
 DERIVED_DATA := .build/DerivedData
-XCODEBUILD := xcodebuild -project $(PROJECT) -configuration Release -derivedDataPath $(DERIVED_DATA) CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO
+# The plugin is a SwiftPM dynamic library; the version and build number
+# reach the sources as preprocessor defines, not build settings.
+PLUGIN_BUILD = swift build -c release --arch arm64e -Xcc '-DSPACES_RENAMER_VERSION="$(VERSION)"' -Xcc '-DSPACES_RENAMER_BUILD="$(BUILD)"'
 # SwiftPM-assembled app.
 APP := .build/SpacesRenamer.app
 INSTALL_DIR ?= $(HOME)/Applications
@@ -48,7 +49,7 @@ APP_BUILD := cd "$(SPM_DIR)" && xcodebuild -scheme SpacesRenamer -configuration 
 # matches the assets by name, so these names never change.
 DMG_NAME := SpacesRenamer-v$(VERSION).dmg
 
-.PHONY: help build test verify run install app plugin bundle package-injection mip project \
+.PHONY: help build test verify run install app plugin bundle package-injection mip \
 	build-all dmg background man release-artifacts release-notes release clean
 
 .DEFAULT_GOAL := help
@@ -62,7 +63,6 @@ help:
 		'  help                 List every target (default).' \
 		'  build                Build the SwiftPM package with xcodebuild.' \
 		'  test                 Run the changelog check and the test suite.' \
-		'  project              Regenerate spaces-renamer.xcodeproj from project.yml with XcodeGen.' \
 		'  run                  Install the app bundle into ~/Applications and launch it.' \
 		'  install              Copy the app bundle into ~/Applications.' \
 		'  app                  Build the shipping bundle into .build/SpacesRenamer.app.' \
@@ -86,8 +86,8 @@ help:
 		'  arm64e, so there is no per-architecture target.' \
 		'  The tag is the only source of the version. `make release VERSION=1.2.3` and the' \
 		'  release workflow take the version from the command line and stamp it into the' \
-		'  bundle. MARKETING_VERSION in spaces-renamer.xcodeproj is a build setting that' \
-		'  the Makefile overrides; it is not a second source of truth.' \
+		'  bundle. The plugin receives the version as a preprocessor define from the' \
+		'  Makefile; it is not a second source of truth.' \
 		'  CHANGELOG.md follows the shared shape and `make test` checks it.' \
 		'  `make release` moves [Unreleased] to the version, runs the tests, builds and' \
 		'  verifies the artifacts, commits the bump and creates the annotated tag.' \
@@ -103,11 +103,6 @@ build:
 	# SwiftPM's own build path fails on the CI runner's toolchain, so the
 	# package is built by xcodebuild in one pass, like the app target does.
 	$(APP_BUILD)
-
-## project — regenerate the Xcode project
-
-project:
-	xcodegen generate
 
 ## test — test suite
 
@@ -181,12 +176,12 @@ run: install
 	open "$(INSTALL_APP)"
 
 plugin:
-	# MARKETING_VERSION is a project build setting, not a second source of the
-	# version: the payload must report the same version as the app so the plugin
-	# handshake can detect a host still running a previous release's hook.
-	$(XCODEBUILD) -scheme spaces-renamer 'ARCHS=arm64e' \
-		'MARKETING_VERSION=$(VERSION)' \
-		'SPACES_RENAMER_BUILD_NUMBER=$(BUILD)' build
+	# The version and build number pass as preprocessor defines, not build
+	# settings: the payload must report the same version as the app so the
+	# plugin handshake can detect a host still running a previous release's hook.
+	$(PLUGIN_BUILD)
+	mkdir -p "$(DERIVED_DATA)/Build/Products/Release"
+	cp "$$(swift build -c release --arch arm64e --show-bin-path)/libspaces-renamer.dylib" "$(DERIVED_DATA)/Build/Products/Release/spaces-renamer.dylib"
 
 package-injection: plugin
 	# The plugin builds arm64e only, so the built dylib is already the slice
@@ -314,6 +309,6 @@ verify:
 	# The legacy run.sh/dylinject layout must no longer be embedded.
 	test ! -e "$(APP)/Contents/Resources/Injection"
 clean:
-	xcodebuild -project $(PROJECT) -scheme spaces-renamer clean
+	swift package clean
 	swift package --package-path SpacesRenamer clean
 	rm -rf "$(APP)"
