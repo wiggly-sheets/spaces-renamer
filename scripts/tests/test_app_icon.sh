@@ -91,7 +91,7 @@ assert_contains \
 assert_contains \
   "the Xcode project opens it as an Icon Composer document" \
   "$(cat "$PROJECT")" \
-  'lastKnownFileType = folder.iconcomposer.icon'
+  'path = AppIcon.icon;'
 assert_absent \
   "the Xcode project no longer references the legacy catalog" \
   'Assets.xcassets' "$PROJECT"

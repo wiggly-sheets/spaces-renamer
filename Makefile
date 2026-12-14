@@ -48,7 +48,7 @@ APP_BUILD := cd "$(SPM_DIR)" && xcodebuild -scheme SpacesRenamer -configuration 
 # matches the assets by name, so these names never change.
 DMG_NAME := SpacesRenamer-v$(VERSION).dmg
 
-.PHONY: help build test verify run install app plugin bundle package-injection mip \
+.PHONY: help build test verify run install app plugin bundle package-injection mip project \
 	build-all dmg background man release-artifacts release-notes release clean
 
 .DEFAULT_GOAL := help
@@ -62,6 +62,7 @@ help:
 		'  help                 List every target (default).' \
 		'  build                Build the SwiftPM package with xcodebuild.' \
 		'  test                 Run the changelog check and the test suite.' \
+		'  project              Regenerate spaces-renamer.xcodeproj from project.yml with XcodeGen.' \
 		'  run                  Install the app bundle into ~/Applications and launch it.' \
 		'  install              Copy the app bundle into ~/Applications.' \
 		'  app                  Build the shipping bundle into .build/SpacesRenamer.app.' \
@@ -102,6 +103,11 @@ build:
 	# SwiftPM's own build path fails on the CI runner's toolchain, so the
 	# package is built by xcodebuild in one pass, like the app target does.
 	$(APP_BUILD)
+
+## project — regenerate the Xcode project
+
+project:
+	xcodegen generate
 
 ## test — test suite
 

@@ -3,244 +3,322 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A80DDE2C1FBCE4D600794F8F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A80DDE2B1FBCE4D600794F8F /* AppDelegate.swift */; };
-		A90000E10000000000000001 /* SpacesRenamerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000F10000000000000001 /* SpacesRenamerApp.swift */; };
-		A90000E20000000000000001 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000F20000000000000001 /* AppModel.swift */; };
-		C398D84715BD8B0700543187 /* spacesRenamer.m in Sources */ = {isa = PBXBuildFile; fileRef = C398D84615BD8B0700543187 /* spacesRenamer.m */; };
-		FBAE21EE1CFCCA4F007E5A8E /* ZKSwizzle.m in Sources */ = {isa = PBXBuildFile; fileRef = FBAE21ED1CFCCA4F007E5A8E /* ZKSwizzle.m */; };
-		5B00000000000000000000A3 /* SRMonitors.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B00000000000000000000A2 /* SRMonitors.m */; };
-		5B00000000000000000000B3 /* SRDesktopNumbering.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B00000000000000000000B2 /* SRDesktopNumbering.m */; };
-		5B00000000000000000000C3 /* SRSpacesBarHook.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B00000000000000000000C2 /* SRSpacesBarHook.m */; };
-		A90000010000000000000001 /* PreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000110000000000000001 /* PreferencesStore.swift */; };
-		A90000020000000000000001 /* SpaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000120000000000000001 /* SpaceStore.swift */; };
-		A90000030000000000000001 /* RenamerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000130000000000000001 /* RenamerView.swift */; };
-		A90000040000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000140000000000000001 /* SettingsView.swift */; };
-		A90000050000000000000001 /* InjectionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000150000000000000001 /* InjectionManager.swift */; };
-		A900000F0000000000000001 /* Injector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A900001F0000000000000001 /* Injector.swift */; };
-		A90000200000000000000001 /* Paths.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000210000000000000001 /* Paths.swift */; };
-		A90000220000000000000001 /* SpaceHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000230000000000000001 /* SpaceHUD.swift */; };
-		A90000240000000000000001 /* DiagnosticsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000250000000000000001 /* DiagnosticsModel.swift */; };
-		A90000260000000000000001 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000270000000000000001 /* DiagnosticsView.swift */; };
-		A90000280000000000000001 /* SpaceCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000290000000000000001 /* SpaceCell.swift */; };
-		A90000070000000000000001 /* URLQueryValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000170000000000000001 /* URLQueryValues.swift */; };
-		A90000080000000000000001 /* CLIReplyPathPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000180000000000000001 /* CLIReplyPathPolicy.swift */; };
-		A90000090000000000000001 /* ManagedSymlinkInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000190000000000000001 /* ManagedSymlinkInstaller.swift */; };
-		A900000A0000000000000001 /* YabaiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A900001A0000000000000001 /* YabaiClient.swift */; };
-		A900000B0000000000000001 /* ConfigPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A900001B0000000000000001 /* ConfigPolicies.swift */; };
-		A900000C0000000000000001 /* ProfileNamePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A900001C0000000000000001 /* ProfileNamePolicy.swift */; };
-		A900000D0000000000000001 /* ReplacingFileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A900001D0000000000000001 /* ReplacingFileWatcher.swift */; };
-		536586AAA96144FAB17DC11E8BAADFEF /* TOMLDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AC5935265247D0B963872609E9A64B /* TOMLDecoder.swift */; };
-		09536C5EDB0E4489B0A1C5E52060FB9B /* ConfigFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99585131D13B455BB5FD04943F16128 /* ConfigFile.swift */; };
+		2861E7D80F29D16F4DC41CFA /* SRMonitors.m in Sources */ = {isa = PBXBuildFile; fileRef = E3BA37E230690518F0A58C14 /* SRMonitors.m */; };
+		4C4E5B03E76DA3C556769CFF /* SRSpacesBarHook.m in Sources */ = {isa = PBXBuildFile; fileRef = C987EDEC5EB43415A1EDFAA6 /* SRSpacesBarHook.m */; };
+		5694A5A84A11CFA51CC183BC /* SpaceTiles.png in Resources */ = {isa = PBXBuildFile; fileRef = 6F0161F8A3C4DFD913CB5BB2 /* SpaceTiles.png */; };
+		5A72D74738DF7290C359D7A2 /* SRDesktopNumbering.m in Sources */ = {isa = PBXBuildFile; fileRef = E4E39940B905C5DA864AA8B0 /* SRDesktopNumbering.m */; };
+		8F499A59050D1E4F72CA7714 /* icon.json in Resources */ = {isa = PBXBuildFile; fileRef = 1EBE0A7DB165E7E2CCF0F52A /* icon.json */; };
+		BF291D5D04BC20578EA08CF6 /* ZKSwizzle.m in Sources */ = {isa = PBXBuildFile; fileRef = F2B5E194CAD5B2B1752DF0D7 /* ZKSwizzle.m */; };
+		D813F52C2E1D06A1E3DFAC29 /* spacesRenamer.m in Sources */ = {isa = PBXBuildFile; fileRef = AFC7CC05A90ED13BC16DF8CB /* spacesRenamer.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		8D5B49B6048680CD000E48DA /* spaces-renamer.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = "spaces-renamer.dylib"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A80DDE2B1FBCE4D600794F8F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		A90000F10000000000000001 /* SpacesRenamerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpacesRenamerApp.swift; sourceTree = "<group>"; };
-		A90000F20000000000000001 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		A80DDE2F1FBCE4D600794F8F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		A80DDE341FBCE4D600794F8F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A80DDE351FBCE4D600794F8F /* SpacesRenamer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SpacesRenamer.entitlements; sourceTree = "<group>"; };
-		C398D84615BD8B0700543187 /* spacesRenamer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = spacesRenamer.m; path = "spaces-renamer/spacesRenamer.m"; sourceTree = "<group>"; };
-		FBAE21EC1CFCCA4F007E5A8E /* ZKSwizzle.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ZKSwizzle.h; path = "spaces-renamer/ZKSwizzle.h"; sourceTree = "<group>"; };
-		FBAE21ED1CFCCA4F007E5A8E /* ZKSwizzle.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ZKSwizzle.m; path = "spaces-renamer/ZKSwizzle.m"; sourceTree = "<group>"; };
-		5B00000000000000000000A1 /* SRMonitors.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SRMonitors.h; path = "spaces-renamer/SRMonitors.h"; sourceTree = "<group>"; };
-		5B00000000000000000000A2 /* SRMonitors.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SRMonitors.m; path = "spaces-renamer/SRMonitors.m"; sourceTree = "<group>"; };
-		5B00000000000000000000B1 /* SRDesktopNumbering.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SRDesktopNumbering.h; path = "spaces-renamer/SRDesktopNumbering.h"; sourceTree = "<group>"; };
-		5B00000000000000000000B2 /* SRDesktopNumbering.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SRDesktopNumbering.m; path = "spaces-renamer/SRDesktopNumbering.m"; sourceTree = "<group>"; };
-		5B00000000000000000000C1 /* SRHookInternal.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SRHookInternal.h; path = "spaces-renamer/SRHookInternal.h"; sourceTree = "<group>"; };
-		5B00000000000000000000C2 /* SRSpacesBarHook.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SRSpacesBarHook.m; path = "spaces-renamer/SRSpacesBarHook.m"; sourceTree = "<group>"; };
-		A90000110000000000000001 /* PreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesStore.swift; sourceTree = "<group>"; };
-		A90000120000000000000001 /* SpaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceStore.swift; sourceTree = "<group>"; };
-		A90000130000000000000001 /* RenamerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenamerView.swift; sourceTree = "<group>"; };
-		A90000140000000000000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		A90000150000000000000001 /* InjectionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjectionManager.swift; sourceTree = "<group>"; };
-		A900001F0000000000000001 /* Injector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Injector.swift; sourceTree = "<group>"; };
-		A90000210000000000000001 /* Paths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Paths.swift; sourceTree = "<group>"; };
-		A90000230000000000000001 /* SpaceHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceHUD.swift; sourceTree = "<group>"; };
-		A90000250000000000000001 /* DiagnosticsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsModel.swift; sourceTree = "<group>"; };
-		A90000270000000000000001 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
-		A90000290000000000000001 /* SpaceCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceCell.swift; sourceTree = "<group>"; };
-		A90000170000000000000001 /* URLQueryValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLQueryValues.swift; sourceTree = "<group>"; };
-		A90000180000000000000001 /* CLIReplyPathPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CLIReplyPathPolicy.swift; sourceTree = "<group>"; };
-		A90000190000000000000001 /* ManagedSymlinkInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagedSymlinkInstaller.swift; sourceTree = "<group>"; };
-		A900001A0000000000000001 /* YabaiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YabaiClient.swift; sourceTree = "<group>"; };
-		A900001B0000000000000001 /* ConfigPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigPolicies.swift; sourceTree = "<group>"; };
-		A900001C0000000000000001 /* ProfileNamePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileNamePolicy.swift; sourceTree = "<group>"; };
-		A900001D0000000000000001 /* ReplacingFileWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplacingFileWatcher.swift; sourceTree = "<group>"; };
-		C6AC5935265247D0B963872609E9A64B /* TOMLDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOMLDecoder.swift; sourceTree = "<group>"; };
-		99585131D13B455BB5FD04943F16128 /* ConfigFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigFile.swift; sourceTree = "<group>"; };
+		1EBE0A7DB165E7E2CCF0F52A /* icon.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = icon.json; sourceTree = "<group>"; };
+		470FABB967920F4B5BA81D1A /* spaces-renamer.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = "spaces-renamer.dylib"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F0161F8A3C4DFD913CB5BB2 /* SpaceTiles.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = SpaceTiles.png; sourceTree = "<group>"; };
+		AFC7CC05A90ED13BC16DF8CB /* spacesRenamer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = spacesRenamer.m; sourceTree = "<group>"; };
+		C987EDEC5EB43415A1EDFAA6 /* SRSpacesBarHook.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SRSpacesBarHook.m; sourceTree = "<group>"; };
+		E3BA37E230690518F0A58C14 /* SRMonitors.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SRMonitors.m; sourceTree = "<group>"; };
+		E4E39940B905C5DA864AA8B0 /* SRDesktopNumbering.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SRDesktopNumbering.m; sourceTree = "<group>"; };
+		F2B5E194CAD5B2B1752DF0D7 /* ZKSwizzle.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ZKSwizzle.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFrameworksBuildPhase section */
-		8D5B49B3048680CD000E48DA /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-
 /* Begin PBXGroup section */
-		089C166AFE841209C02AAC07 /* Spaces Renamer */ = {
+		44B9EF3E67B58540AEB42631 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				08FB77AFFE84173DC02AAC07 /* Dock Injection Bundle */,
-				089C167CFE841241C02AAC07 /* Resources */,
-				A80DDE2A1FBCE4D600794F8F /* SpacesRenamer */,
-				19C28FB8FE9D52D311CA2CBB /* Products */,
-			);
-			name = "Spaces Renamer";
-			sourceTree = "<group>";
-		};
-		089C167CFE841241C02AAC07 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Resources;
-			sourceTree = "<group>";
-		};
-		08FB77AFFE84173DC02AAC07 /* Dock Injection Bundle */ = {
-			isa = PBXGroup;
-			children = (
-				FBAE21EC1CFCCA4F007E5A8E /* ZKSwizzle.h */,
-				FBAE21ED1CFCCA4F007E5A8E /* ZKSwizzle.m */,
-				C398D84615BD8B0700543187 /* spacesRenamer.m */,
-				5B00000000000000000000C1 /* SRHookInternal.h */,
-				5B00000000000000000000C2 /* SRSpacesBarHook.m */,
-				5B00000000000000000000A1 /* SRMonitors.h */,
-				5B00000000000000000000A2 /* SRMonitors.m */,
-				5B00000000000000000000B1 /* SRDesktopNumbering.h */,
-				5B00000000000000000000B2 /* SRDesktopNumbering.m */,
-			);
-			name = "Dock Injection Bundle";
-			sourceTree = "<group>";
-		};
-		19C28FB8FE9D52D311CA2CBB /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				8D5B49B6048680CD000E48DA /* spaces-renamer.dylib */,
+				470FABB967920F4B5BA81D1A /* spaces-renamer.dylib */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		A80DDE2A1FBCE4D600794F8F /* SpacesRenamer */ = {
+		5FBDC2E6925ECF99BFED4DFC /* spaces-renamer */ = {
 			isa = PBXGroup;
 			children = (
-				A80DDE2B1FBCE4D600794F8F /* AppDelegate.swift */,
-				A90000F10000000000000001 /* SpacesRenamerApp.swift */,
-				A90000F20000000000000001 /* AppModel.swift */,
-				A90000110000000000000001 /* PreferencesStore.swift */,
-				A90000120000000000000001 /* SpaceStore.swift */,
-				A90000130000000000000001 /* RenamerView.swift */,
-				A90000140000000000000001 /* SettingsView.swift */,
-				A90000150000000000000001 /* InjectionManager.swift */,
-				A900001F0000000000000001 /* Injector.swift */,
-				A90000210000000000000001 /* Paths.swift */,
-				A90000230000000000000001 /* SpaceHUD.swift */,
-				A90000250000000000000001 /* DiagnosticsModel.swift */,
-				A90000270000000000000001 /* DiagnosticsView.swift */,
-				A90000290000000000000001 /* SpaceCell.swift */,
-				A90000170000000000000001 /* URLQueryValues.swift */,
-				A90000180000000000000001 /* CLIReplyPathPolicy.swift */,
-				A90000190000000000000001 /* ManagedSymlinkInstaller.swift */,
-				A900001A0000000000000001 /* YabaiClient.swift */,
-				A900001B0000000000000001 /* ConfigPolicies.swift */,
-				A900001C0000000000000001 /* ProfileNamePolicy.swift */,
-				A900001D0000000000000001 /* ReplacingFileWatcher.swift */,
-				C6AC5935265247D0B963872609E9A64B /* TOMLDecoder.swift */,
-				99585131D13B455BB5FD04943F16128 /* ConfigFile.swift */,
-				A80DDE2F1FBCE4D600794F8F /* AppIcon.icon */,
-				A80DDE341FBCE4D600794F8F /* Info.plist */,
-				A80DDE351FBCE4D600794F8F /* SpacesRenamer.entitlements */,
+				AFC7CC05A90ED13BC16DF8CB /* spacesRenamer.m */,
+				E4E39940B905C5DA864AA8B0 /* SRDesktopNumbering.m */,
+				E3BA37E230690518F0A58C14 /* SRMonitors.m */,
+				C987EDEC5EB43415A1EDFAA6 /* SRSpacesBarHook.m */,
+				F2B5E194CAD5B2B1752DF0D7 /* ZKSwizzle.m */,
+			);
+			path = "spaces-renamer";
+			sourceTree = "<group>";
+		};
+		626497B9672DB2A9A77E27A1 = {
+			isa = PBXGroup;
+			children = (
+				5FBDC2E6925ECF99BFED4DFC /* spaces-renamer */,
+				6513EDC1E666AE9E3358838F /* SpacesRenamer */,
+				44B9EF3E67B58540AEB42631 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6513EDC1E666AE9E3358838F /* SpacesRenamer */ = {
+			isa = PBXGroup;
+			children = (
+				D2A44B0AB955D31990FC4F23 /* AppIcon.icon */,
 			);
 			path = SpacesRenamer;
+			sourceTree = "<group>";
+		};
+		C21D83B0FD60AAEBBAC43D4C /* Assets */ = {
+			isa = PBXGroup;
+			children = (
+				6F0161F8A3C4DFD913CB5BB2 /* SpaceTiles.png */,
+			);
+			path = Assets;
+			sourceTree = "<group>";
+		};
+		D2A44B0AB955D31990FC4F23 /* AppIcon.icon */ = {
+			isa = PBXGroup;
+			children = (
+				1EBE0A7DB165E7E2CCF0F52A /* icon.json */,
+				C21D83B0FD60AAEBBAC43D4C /* Assets */,
+			);
+			path = AppIcon.icon;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		8D5B49AC048680CD000E48DA /* spaces-renamer */ = {
+		9B14B25F0CE54A7B2791A562 /* spaces-renamer */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1DEB913A08733D840010E9CD /* Build configuration list for PBXNativeTarget "spaces-renamer" */;
+			buildConfigurationList = F754200859D25CCC4C8E4D00 /* Build configuration list for PBXNativeTarget "spaces-renamer" */;
 			buildPhases = (
-				8D5B49AF048680CD000E48DA /* Resources */,
-				8D5B49B1048680CD000E48DA /* Sources */,
-				8D5B49B3048680CD000E48DA /* Frameworks */,
+				AD041E568DB430AF1203732C /* Sources */,
+				FB78F056CE8D2B426E82EE66 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = "spaces-renamer";
+			packageProductDependencies = (
+			);
 			productName = "spaces-renamer";
-			productReference = 8D5B49B6048680CD000E48DA /* spaces-renamer.dylib */;
+			productReference = 470FABB967920F4B5BA81D1A /* spaces-renamer.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		089C1669FE841209C02AAC07 /* Project object */ = {
+		1F6DC3E72BFB0FD8E3669D6C /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastSwiftUpdateCheck = 0900;
-				LastUpgradeCheck = 0810;
-				ORGANIZATIONNAME = cvz.;
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 				};
 			};
-			buildConfigurationList = 1DEB913E08733D840010E9CD /* Build configuration list for PBXProject "spaces-renamer" */;
-			compatibilityVersion = "Xcode 3.2";
-			developmentRegion = English;
-			hasScannedForEncodings = 1;
+			buildConfigurationList = 364317CDDF89E0941E6EF65A /* Build configuration list for PBXProject "spaces-renamer" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
 			knownRegions = (
-				English,
-				en,
 				Base,
+				en,
 			);
-			mainGroup = 089C166AFE841209C02AAC07 /* Spaces Renamer */;
+			mainGroup = 626497B9672DB2A9A77E27A1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 44B9EF3E67B58540AEB42631 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				8D5B49AC048680CD000E48DA /* spaces-renamer */,
+				9B14B25F0CE54A7B2791A562 /* spaces-renamer */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		8D5B49AF048680CD000E48DA /* Resources */ = {
+		FB78F056CE8D2B426E82EE66 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5694A5A84A11CFA51CC183BC /* SpaceTiles.png in Resources */,
+				8F499A59050D1E4F72CA7714 /* icon.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		8D5B49B1048680CD000E48DA /* Sources */ = {
+		AD041E568DB430AF1203732C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C398D84715BD8B0700543187 /* spacesRenamer.m in Sources */,
-				FBAE21EE1CFCCA4F007E5A8E /* ZKSwizzle.m in Sources */,
-				5B00000000000000000000A3 /* SRMonitors.m in Sources */,
-				5B00000000000000000000B3 /* SRDesktopNumbering.m in Sources */,
-				5B00000000000000000000C3 /* SRSpacesBarHook.m in Sources */,
+				5A72D74738DF7290C359D7A2 /* SRDesktopNumbering.m in Sources */,
+				2861E7D80F29D16F4DC41CFA /* SRMonitors.m in Sources */,
+				4C4E5B03E76DA3C556769CFF /* SRSpacesBarHook.m in Sources */,
+				BF291D5D04BC20578EA08CF6 /* ZKSwizzle.m in Sources */,
+				D813F52C2E1D06A1E3DFAC29 /* spacesRenamer.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		1DEB913B08733D840010E9CD /* Debug */ = {
+		0719867C08984D90C4BEC9D1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PREBINDING = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		137C41A4BCA3B6BFE2737E82 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PREBINDING = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4B38ADA9B73FC52FBFE8A43B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64e,
+					x86_64,
+				);
+				COMBINE_HIDPI_IMAGES = YES;
+				DEPLOYMENT_LOCATION = NO;
+				DSTROOT = /;
+				EXECUTABLE_PREFIX = "";
+				GCC_MODEL_TUNING = G5;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"SPACES_RENAMER_VERSION=\\\"$(MARKETING_VERSION)\\\"",
+					"SPACES_RENAMER_BUILD=\\\"$(SPACES_RENAMER_BUILD_NUMBER)\\\"",
+				);
+				INSTALL_PATH = "$(BUILT_PRODUCTS_DIR)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.alexbeals.spaces-renamer";
+				PRODUCT_NAME = "spaces-renamer";
+				SDKROOT = macosx;
+				SPACES_RENAMER_BUILD_NUMBER = "$(CURRENT_BUILD_VERSION)";
+			};
+			name = Release;
+		};
+		EA5DC558451F1C31CDC1F369 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
 				ARCHS = (
 					arm64e,
 					x86_64,
@@ -259,129 +337,41 @@
 					"SPACES_RENAMER_VERSION=\\\"$(MARKETING_VERSION)\\\"",
 					"SPACES_RENAMER_BUILD=\\\"$(SPACES_RENAMER_BUILD_NUMBER)\\\"",
 				);
-				MARKETING_VERSION = 1.0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.alexbeals.spaces-renamer";
-				PRODUCT_NAME = "spaces-renamer";
-				// Real build number (Xcode's CURRENT_BUILD_VERSION, overridden by
-				// the Makefile `plugin` target to the git commit count so it matches
-				// the MIP bundle's CFBundleVersion). Never the marketing version.
-				SPACES_RENAMER_BUILD_NUMBER = "$(CURRENT_BUILD_VERSION)";
-			};
-			name = Debug;
-		};
-		1DEB913C08733D840010E9CD /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = (
-					arm64e,
-					x86_64,
-				);
-				COMBINE_HIDPI_IMAGES = YES;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEPLOYMENT_LOCATION = NO;
-				DSTROOT = /;
-				EXECUTABLE_PREFIX = "";
-				GCC_MODEL_TUNING = G5;
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"SPACES_RENAMER_VERSION=\\\"$(MARKETING_VERSION)\\\"",
-					"SPACES_RENAMER_BUILD=\\\"$(SPACES_RENAMER_BUILD_NUMBER)\\\"",
+				INSTALL_PATH = "$(BUILT_PRODUCTS_DIR)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.alexbeals.spaces-renamer";
 				PRODUCT_NAME = "spaces-renamer";
-				// Real build number (Xcode's CURRENT_BUILD_VERSION, overridden by
-				// the Makefile `plugin` target to the git commit count so it matches
-				// the MIP bundle's CFBundleVersion). Never the marketing version.
+				SDKROOT = macosx;
 				SPACES_RENAMER_BUILD_NUMBER = "$(CURRENT_BUILD_VERSION)";
 			};
-			name = Release;
-		};
-		1DEB913F08733D840010E9CD /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				ONLY_ACTIVE_ARCH = NO;
-				PREBINDING = NO;
-				SDKROOT = macosx;
-			};
 			name = Debug;
-		};
-		1DEB914008733D840010E9CD /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				ONLY_ACTIVE_ARCH = NO;
-				PREBINDING = NO;
-				SDKROOT = macosx;
-			};
-			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1DEB913A08733D840010E9CD /* Build configuration list for PBXNativeTarget "spaces-renamer" */ = {
+		364317CDDF89E0941E6EF65A /* Build configuration list for PBXProject "spaces-renamer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1DEB913B08733D840010E9CD /* Debug */,
-				1DEB913C08733D840010E9CD /* Release */,
+				0719867C08984D90C4BEC9D1 /* Debug */,
+				137C41A4BCA3B6BFE2737E82 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		1DEB913E08733D840010E9CD /* Build configuration list for PBXProject "spaces-renamer" */ = {
+		F754200859D25CCC4C8E4D00 /* Build configuration list for PBXNativeTarget "spaces-renamer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1DEB913F08733D840010E9CD /* Debug */,
-				1DEB914008733D840010E9CD /* Release */,
+				EA5DC558451F1C31CDC1F369 /* Debug */,
+				4B38ADA9B73FC52FBFE8A43B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		/* End XCConfigurationList section */
+/* End XCConfigurationList section */
 	};
-	rootObject = 089C1669FE841209C02AAC07 /* Project object */;
+	rootObject = 1F6DC3E72BFB0FD8E3669D6C /* Project object */;
 }

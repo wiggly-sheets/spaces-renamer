@@ -9,6 +9,10 @@
 - Settings now use native grouped forms, remember the last section, name the window after the section, and expose the standard Settings item (Cmd-,). The menu-bar popover and Space cards no longer layer Liquid Glass over system glass or content.
 - Deleting a profile now offers Undo, restoring the profile, its Space names, its position, and its active state.
 
+### Changed
+
+- The Xcode project is generated from `project.yml` with XcodeGen; `make project` refreshes it.
+
 ### Fixed
 
 - Injection now treats a payload left by another version as stale and reinjects the current hook instead of trusting the running one.
