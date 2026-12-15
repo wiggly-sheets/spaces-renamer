@@ -10,7 +10,7 @@ DERIVED_DATA := .build/DerivedData
 PLUGIN_BUILD = swift build -c release --arch arm64e -Xcc '-DSPACES_RENAMER_VERSION="$(VERSION)"' -Xcc '-DSPACES_RENAMER_BUILD="$(BUILD)"'
 # SwiftPM-assembled app.
 APP := .build/SpacesRenamer.app
-INSTALL_DIR ?= $(HOME)/Applications
+INSTALL_DIR ?= /Applications
 INSTALL_APP := $(INSTALL_DIR)/SpacesRenamer.app
 MANPAGE := .build/man/sr.1
 # Resolved once, at parse time, and never with `--dirty`: the payload and
@@ -63,8 +63,8 @@ help:
 		'  help                 List every target (default).' \
 		'  build                Build the SwiftPM package with xcodebuild.' \
 		'  test                 Run the changelog check and the test suite.' \
-		'  run                  Install the app bundle into ~/Applications and launch it.' \
-		'  install              Copy the app bundle into ~/Applications.' \
+		'  run                  Install the app bundle into /Applications and launch it.' \
+		'  install              Copy the app bundle into /Applications.' \
 		'  app                  Build the shipping bundle into .build/SpacesRenamer.app.' \
 		'  dmg                  Build the disk image .build/DerivedData/SpacesRenamer-v<version>.dmg.' \
 		'  release-artifacts    Build the DMG and the checksum file, then verify the checksum.' \
@@ -162,7 +162,7 @@ app: bundle man
 	# Bundle injection stack into app resources.
 	./scripts/embed-injection.sh "$(APP)"
 
-## install — copy the bundle into ~/Applications
+## install — copy the bundle into /Applications
 
 install: app
 	mkdir -p "$(INSTALL_DIR)"

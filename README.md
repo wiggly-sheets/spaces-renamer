@@ -275,7 +275,7 @@ Useful targets:
 make help               # List every target (default)
 make build              # Build the SwiftPM package
 make test               # Run the changelog check and the repository contract tests
-make run                # Install into ~/Applications and launch
+make run                # Install into /Applications and launch
 make app                # Build the menu-bar app
 make verify             # Verify the arm-only slices and the embedded payload
 make dmg VERSION=1.0.0  # Create a distributable DMG

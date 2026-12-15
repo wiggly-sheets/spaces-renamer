@@ -114,7 +114,7 @@ version, is the constraint.
     and `clean`. The product is Apple silicon only, so there is no
     per-architecture target.
   - `test` runs the changelog shape check before the shell and Swift suites.
-  - `run` installs the app into `~/Applications` and launches it; `install`
+  - `run` installs the app into `/Applications` and launches it; `install`
     only copies it. The app treats `/Applications` and `~/Applications` alike.
   - `app` builds the SwiftPM package via xcodebuild for `arm64` and
     hand-assembles the app bundle; `plugin` is a SwiftPM dynamic library built for `arm64e`.
