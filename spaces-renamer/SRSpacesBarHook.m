@@ -121,8 +121,9 @@ static void fitSpacesBarLabel(CATextLayer *label, CALayer *container) {
     return;
   }
   CGFloat maxWidth = container.bounds.size.width - 2 * kSpacesBarLabelMargin;
-  CGFloat width = MIN(ceil([label preferredFrameSize].width), maxWidth);
-  if (width <= 0 || fabs(width - label.bounds.size.width) < 0.5) {
+  BOOL blank = [label.string isKindOfClass:[NSString class]] && [(NSString *)label.string length] == 0;
+  CGFloat width = blank ? 0 : MIN(ceil([label preferredFrameSize].width), maxWidth);
+  if (fabs(width - label.bounds.size.width) < 0.5) {
     return;
   }
   CGRect holderFrame = holder.frame;
@@ -295,13 +296,13 @@ static BOOL applySpacesBarLabel(CATextLayer *label, SRHookSnapshot *snapshot,
     return NO;
   }
 
-  NSString *name = space[@"name"];
-  if (name.length == 0) {
+  if (![space[@"named"] boolValue]) {
     // Names are read fresh on every pass, so a cleared name must also clear the override;
     // WindowManager keeps re-applying its own title on its own.
     srAssign(label, &OVERRIDDEN_STRING, nil);
     return YES;
   }
+  NSString *name = space[@"name"] ?: @"";
   srAssign(label, &OVERRIDDEN_STRING, name);
   if (![label.string isEqual:name]) {
     // Swap the text without the implicit cross-fade WindowManager would animate.

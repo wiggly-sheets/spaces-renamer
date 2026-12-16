@@ -206,6 +206,10 @@ private struct SpaceSettingsView: View {
         }
       }
 
+      if preferences.namingMode == .manual {
+        EmptySpaceTitleSection()
+      }
+
       if let error = spaces.errorMessage {
         Section {
           Label(error, systemImage: "exclamationmark.triangle")
@@ -240,7 +244,7 @@ private struct SpaceSettingsView: View {
       spaces.refresh(
         for: preferences.namingMode,
         showDuplicateApplications: preferences.showDuplicateApplications,
-        showEmptySpaces: preferences.showEmptySpaces
+        emptySpaceStyle: preferences.emptySpaceStyle
       ) {
         preferences.applyGeneratedNames(from: spaces.snapshot)
       }
@@ -666,15 +670,7 @@ private struct AutomaticNamingSettingsView: View {
       }
 
       if preferences.namingMode != .manual {
-        Section {
-          Toggle("Name empty Spaces \"Empty\"", isOn: Binding(
-            get: { preferences.showEmptySpaces },
-            set: { preferences.setShowEmptySpaces($0) }
-          ))
-          .controlSize(.mini)
-        } footer: {
-          Text("A Space with no windows and no profile name shows \"Empty\" instead of \"Desktop N.\"")
-        }
+        EmptySpaceTitleSection()
 
         Section {
           YabaiStatusView()
@@ -722,6 +718,7 @@ private struct AutomaticNamingSettingsView: View {
 
   private func previewName(for space: ManagedSpace) -> String {
     let resolved = preferences.name(for: space.id)
+    if resolved.isEmpty, preferences.hasGeneratedName(for: space.id) { return "Blank" }
     switch preferences.namingMode {
     case .manual:
       return resolved
@@ -729,6 +726,26 @@ private struct AutomaticNamingSettingsView: View {
       return resolved.isEmpty ? "No detected apps" : resolved
     case .yabaiLabels:
       return resolved.isEmpty ? "No yabai label" : resolved
+    }
+  }
+}
+
+private struct EmptySpaceTitleSection: View {
+  @Environment(PreferencesStore.self) private var preferences
+
+  var body: some View {
+    Section {
+      Picker("Empty Space title", selection: Binding(
+        get: { preferences.emptySpaceStyle },
+        set: { preferences.setEmptySpaceStyle($0, for: preferences.namingMode) }
+      )) {
+        ForEach(EmptySpaceStyle.allCases) { style in
+          Text(style.title).tag(style)
+        }
+      }
+      .pickerStyle(.radioGroup)
+    } footer: {
+      Text("Applies to this naming mode when a Space has no windows and no profile name, instead of the native \"Desktop N.\"")
     }
   }
 }

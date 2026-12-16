@@ -67,6 +67,26 @@ static void testRemovingNameRestoresDefaultLabel(void) {
           @"the custom layout type should be cleared");
 }
 
+static void testBlankNameOverridesAndClears(void) {
+  ECTextLayer *textLayer = nil;
+  CALayer *view = makeSpaceLabelView(&textLayer);
+
+  require(overrideTextLayer(view, @"", 0, @"expanded"),
+          @"a blank Space name should still install an override");
+  require([textLayer.string isKindOfClass:[NSString class]] && [(NSString *)textLayer.string length] == 0,
+          @"a blank Space name should hide the Dock label text");
+
+  textLayer.string = @"Desktop 2";
+  enforceTextLayerOverride(textLayer);
+  require([textLayer.string isKindOfClass:[NSString class]] && [(NSString *)textLayer.string length] == 0,
+          @"Dock refreshes should keep a blank Space name hidden");
+
+  require(clearTextLayerOverride(view),
+          @"clearing a blank Space name should remove its override");
+  require([textLayer.string isEqual:@"Desktop 2"],
+          @"removing a blank name should restore the normal macOS label");
+}
+
 static void testKVOTracksDockLabelAndForwardsUnknownContexts(void) {
   _SRECTextLayer *textLayer = [_SRECTextLayer layer];
   textLayer.string = @"Desktop 1";
@@ -114,6 +134,7 @@ int main(void) {
   @autoreleasepool {
     testHostDetectionFollowsTheRelease();
     testRemovingNameRestoresDefaultLabel();
+    testBlankNameOverridesAndClears();
     testKVOTracksDockLabelAndForwardsUnknownContexts();
     NSLog(@"PASS: Dock hook safety regressions");
   }

@@ -736,10 +736,11 @@ ZKSwizzleInterface(_SRECTextLayer, ECTextLayer, CATextLayer);
     NSMutableArray<CALayer *> *viewsNeedingRefresh = [NSMutableArray array];
     double unexpandedOffset = 0;
     for (int i = 0; i < names[monitorIndex].spaces.count; i++) {
-      NSString *name = names[monitorIndex].spaces[i][@"name"];
-      if (name != nil && ![name isEqualToString:@""]) {
+      NSDictionary *space = names[monitorIndex].spaces[i];
+      if ([space[@"named"] boolValue]) {
+        NSString *name = space[@"name"] ?: @"";
         if (i < expandedViews.count) {
-          double textSize = getTextSize(expandedViews[i], name);
+          double textSize = name.length == 0 ? 0.0 : getTextSize(expandedViews[i], name);
           if (overrideTextLayer(
             expandedViews[i],
             name,
@@ -751,7 +752,7 @@ ZKSwizzleInterface(_SRECTextLayer, ECTextLayer, CATextLayer);
           }
         }
         if (i < unexpandedViews.count) {
-          double textSize = getTextSize(unexpandedViews[i], name);
+          double textSize = name.length == 0 ? 0.0 : getTextSize(unexpandedViews[i], name);
           BOOL viewChanged = overrideTextLayer(
             unexpandedViews[i],
             name,

@@ -58,6 +58,22 @@ enum NamingMode: String, Codable, CaseIterable, Identifiable {
   }
 }
 
+enum EmptySpaceStyle: String, Codable, CaseIterable, Identifiable {
+  case desktop
+  case empty
+  case blank
+
+  var id: Self { self }
+
+  var title: String {
+    switch self {
+    case .desktop: return "Desktop number"
+    case .empty: return "Empty"
+    case .blank: return "Blank"
+    }
+  }
+}
+
 enum MenuBarDisplayMode: String, Codable, CaseIterable, Identifiable {
   case icon
   case spaceName
@@ -84,6 +100,8 @@ private struct StoredPreferences: Codable {
   var menuBarDisplayMode: MenuBarDisplayMode?
   var showDuplicateApplications: Bool?
   var showEmptySpaces: Bool?
+  var emptySpaceStyle: EmptySpaceStyle?
+  var emptySpaceStyles: [String: EmptySpaceStyle]?
   var showSpaceChangeHUD: Bool?
   var automaticInjectionEnabled: Bool?
   var injectionConsentGranted: Bool?
@@ -99,7 +117,7 @@ final class PreferencesStore {
   private(set) var showMenuBarIcon: Bool
   private(set) var menuBarDisplayMode: MenuBarDisplayMode
   private(set) var showDuplicateApplications: Bool
-  private(set) var showEmptySpaces: Bool
+  private(set) var emptySpaceStyles: [NamingMode: EmptySpaceStyle]
   private(set) var showSpaceChangeHUD: Bool
   private(set) var automaticInjectionEnabled: Bool
   private(set) var injectionConsentGranted: Bool?
@@ -147,7 +165,13 @@ final class PreferencesStore {
       showMenuBarIcon = stored.showMenuBarIcon ?? true
       menuBarDisplayMode = stored.menuBarDisplayMode ?? .icon
       showDuplicateApplications = stored.showDuplicateApplications ?? false
-      showEmptySpaces = stored.showEmptySpaces ?? false
+      let legacyStyle = stored.emptySpaceStyle
+        ?? ((stored.showEmptySpaces ?? false) ? .empty : .desktop)
+      var loadedStyles: [NamingMode: EmptySpaceStyle] = [:]
+      for mode in NamingMode.allCases {
+        loadedStyles[mode] = stored.emptySpaceStyles?[mode.rawValue] ?? legacyStyle
+      }
+      emptySpaceStyles = loadedStyles
       showSpaceChangeHUD = stored.showSpaceChangeHUD ?? true
       automaticInjectionEnabled = stored.automaticInjectionEnabled ?? false
       injectionConsentGranted = stored.injectionConsentGranted
@@ -161,7 +185,9 @@ final class PreferencesStore {
       showMenuBarIcon = true
       menuBarDisplayMode = .icon
       showDuplicateApplications = false
-      showEmptySpaces = false
+      emptySpaceStyles = Dictionary(
+        uniqueKeysWithValues: NamingMode.allCases.map { ($0, EmptySpaceStyle.desktop) }
+      )
       showSpaceChangeHUD = true
       automaticInjectionEnabled = false
       injectionConsentGranted = nil
@@ -172,6 +198,14 @@ final class PreferencesStore {
 
   var activeProfile: SpaceProfile {
     profiles.first(where: { $0.id == activeProfileID }) ?? profiles[0]
+  }
+
+  var emptySpaceStyle: EmptySpaceStyle {
+    emptySpaceStyle(for: namingMode)
+  }
+
+  func emptySpaceStyle(for mode: NamingMode) -> EmptySpaceStyle {
+    emptySpaceStyles[mode] ?? .desktop
   }
 
   func activateProfile(_ id: UUID) {
@@ -221,10 +255,17 @@ final class PreferencesStore {
   }
 
   func name(for spaceID: String) -> String {
-    if namingMode != .manual, let generated = lastGeneratedNames[spaceID], !generated.isEmpty {
+    if namingMode == .manual, let manual = activeProfile.names[spaceID] {
+      return manual
+    }
+    if let generated = lastGeneratedNames[spaceID] {
       return generated
     }
     return activeProfile.names[spaceID] ?? ""
+  }
+
+  func hasGeneratedName(for spaceID: String) -> Bool {
+    lastGeneratedNames.index(forKey: spaceID) != nil
   }
 
   func setName(_ name: String, for spaceID: String) {
@@ -267,8 +308,9 @@ final class PreferencesStore {
     persistAndNotify()
   }
 
-  func setShowEmptySpaces(_ enabled: Bool) {
-    showEmptySpaces = enabled
+  func setEmptySpaceStyle(_ style: EmptySpaceStyle, for mode: NamingMode) {
+    guard emptySpaceStyle(for: mode) != style else { return }
+    emptySpaceStyles[mode] = style
     persistAndNotify()
   }
 
@@ -289,17 +331,10 @@ final class PreferencesStore {
   }
 
   func applyGeneratedNames(from snapshot: [DisplaySpaces]) {
-    guard namingMode != .manual else {
-      if !lastGeneratedNames.isEmpty {
-        lastGeneratedNames = [:]
-        persistAndNotify()
-      }
-      return
-    }
     let generated = Self.generatedNames(
       from: snapshot,
       namingMode: namingMode,
-      showsEmptySpaces: showEmptySpaces,
+      emptySpaceStyle: emptySpaceStyle,
       namedSpaceIDs: Set(activeProfile.names.keys)
     )
     guard generated != lastGeneratedNames else { return }
@@ -308,21 +343,21 @@ final class PreferencesStore {
   }
 
   /// Pure formatting: maps a Space snapshot to generated names for the given
-  /// naming mode. Manual returns nothing; generated names are never written
-  /// for manual mode (callers must consult `name(for:)` instead). With
-  /// `showsEmptySpaces`, a Space that has no standard user windows and no
-  /// profile name is named "Empty" instead of falling back to "Desktop N".
+  /// naming mode. Manual never generates app or yabai names. With an empty
+  /// strategy other than `.desktop`, a Space that has no standard user
+  /// windows and no profile name gets "Empty" or a blank title instead of
+  /// falling back to "Desktop N".
   nonisolated static func generatedNames(
     from snapshot: [DisplaySpaces],
     namingMode: NamingMode,
-    showsEmptySpaces: Bool = false,
+    emptySpaceStyle: EmptySpaceStyle = .desktop,
     namedSpaceIDs: Set<String> = []
   ) -> [String: String] {
     var generated: [String: String] = [:]
     for space in snapshot.flatMap(\.spaces) {
       switch namingMode {
       case .manual:
-        continue
+        break
       case .applications:
         if !space.appNames.isEmpty {
           generated[space.id] = space.appNames.prefix(3).joined(separator: " · ")
@@ -334,8 +369,8 @@ final class PreferencesStore {
           continue
         }
       }
-      if showsEmptySpaces, space.hasWindows == false, !namedSpaceIDs.contains(space.id) {
-        generated[space.id] = "Empty"
+      if emptySpaceStyle != .desktop, space.hasWindows == false, !namedSpaceIDs.contains(space.id) {
+        generated[space.id] = emptySpaceStyle == .empty ? "Empty" : ""
       }
     }
     return generated
@@ -351,7 +386,7 @@ final class PreferencesStore {
     showMenuBarIcon configuredShowMenuBarIcon: Bool?,
     menuBarDisplayMode configuredMenuBarDisplayMode: MenuBarDisplayMode?,
     showDuplicateApplications configuredShowDuplicateApplications: Bool?,
-    showEmptySpaces configuredShowEmptySpaces: Bool?,
+    emptySpaceStyles configuredEmptySpaceStyles: [NamingMode: EmptySpaceStyle],
     hotkey configuredHotkey: HotkeyPreference?,
     activeProfileID configuredActiveProfileID: UUID?,
     namesByProfileID: [UUID: [String: String]]
@@ -375,8 +410,8 @@ final class PreferencesStore {
       showDuplicateApplications = configuredShowDuplicateApplications
       changed = true
     }
-    if let configuredShowEmptySpaces, configuredShowEmptySpaces != showEmptySpaces {
-      showEmptySpaces = configuredShowEmptySpaces
+    for (mode, style) in configuredEmptySpaceStyles where emptySpaceStyle(for: mode) != style {
+      emptySpaceStyles[mode] = style
       changed = true
     }
     if let configuredHotkey, configuredHotkey != hotkey {
@@ -466,7 +501,13 @@ final class PreferencesStore {
       showMenuBarIcon: showMenuBarIcon,
       menuBarDisplayMode: menuBarDisplayMode,
       showDuplicateApplications: showDuplicateApplications,
-      showEmptySpaces: showEmptySpaces,
+      showEmptySpaces: emptySpaceStyle == .empty,
+      emptySpaceStyle: emptySpaceStyle,
+      emptySpaceStyles: Dictionary(
+        uniqueKeysWithValues: NamingMode.allCases.map {
+          ($0.rawValue, emptySpaceStyle(for: $0))
+        }
+      ),
       showSpaceChangeHUD: showSpaceChangeHUD,
       automaticInjectionEnabled: automaticInjectionEnabled,
       injectionConsentGranted: injectionConsentGranted
@@ -477,9 +518,9 @@ final class PreferencesStore {
 
     // Live preference-domain names for the injected Dock bundle.
     if publishesToDockDomain {
-      let displayedNames = namingMode != .manual
-        ? activeProfile.names.merging(lastGeneratedNames) { _, generated in generated }
-        : activeProfile.names
+      let displayedNames = namingMode == .manual
+        ? lastGeneratedNames.merging(activeProfile.names) { _, manual in manual }
+        : activeProfile.names.merging(lastGeneratedNames) { _, generated in generated }
       let dockDefaults = UserDefaults(suiteName: dockDomain)
       let published = dockDefaults?.dictionary(forKey: Paths.namesKey) as? [String: String]
       // Only a changed mapping needs a write and a refresh: any other preference change

@@ -219,7 +219,10 @@ For external profile management, Spaces Renamer watches `~/.config/spacesrenamer
 # naming_mode = "manual" # manual, applications, or yabaiLabels
 # menu_bar_display = "icon" # icon, spaceName, or spaceNumberAndName
 # show_duplicate_apps = false
-# show_empty_spaces = false
+# empty_space_style = "desktop" # fallback for all modes: desktop, empty, or blank
+# empty_space_style_manual = "desktop"
+# empty_space_style_applications = "desktop"
+# empty_space_style_yabai_labels = "desktop"
 
 [profiles.Work]
 # uuid = "00000000-0000-0000-0000-000000000000"

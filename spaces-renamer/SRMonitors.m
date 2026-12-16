@@ -57,6 +57,7 @@ NSArray<Monitor *> *parseMonitorsFromRaw(NSDictionary *names, NSArray *monitors)
       NSMutableDictionary *parsedSpace = [@{
         @"selected": @([uuid isEqualToString:selected]),
         @"name": name ?: @"",
+        @"named": @(name != nil),
         @"type": [type isKindOfClass:[NSNumber class]] ? type : @0
       } mutableCopy];
       [spaceNames addObject:parsedSpace];

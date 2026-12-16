@@ -647,7 +647,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     spaces.refresh(
       for: preferences.namingMode,
       showDuplicateApplications: preferences.showDuplicateApplications,
-      showEmptySpaces: preferences.showEmptySpaces
+      emptySpaceStyle: preferences.emptySpaceStyle
     ) { [weak self] in
       guard let self else { return }
       self.preferences.applyGeneratedNames(from: self.spaces.snapshot)

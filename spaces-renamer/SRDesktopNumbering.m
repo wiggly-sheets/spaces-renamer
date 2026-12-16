@@ -102,11 +102,11 @@ BOOL SRDesktopNumberHasName(NSArray<Monitor *> *monitors, Monitor *monitor, NSIn
   NSDictionary *perDisplay = SRSpaceForDesktopNumber(
     monitors, monitor, number, SRDesktopNumberingPerDisplay
   );
-  if ([perDisplay[@"name"] length] > 0) {
+  if ([perDisplay[@"named"] boolValue]) {
     return YES;
   }
   NSDictionary *across = SRSpaceForDesktopNumber(monitors, monitor, number, SRDesktopNumberingAcross);
-  return [across[@"name"] length] > 0;
+  return [across[@"named"] boolValue];
 }
 
 BOOL SRAnyDisplayNumberHasName(NSArray<Monitor *> *monitors, NSInteger number) {

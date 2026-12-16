@@ -106,6 +106,39 @@ static void testSetBoundsPublishesSpacesBarNames(void) {
           @"a second setBounds: pass must keep the custom name");
 }
 
+static void testBlankNameHidesTitleAndDistinguishesAbsence(void) {
+  CATextLayer *label = nil;
+  CALayer *bar = buildSpacesBar(&label);
+  publishNamesSnapshot();
+  publishNamesWithName(@"");
+  rememberDesktopTitle(label, @"Desktop 1");
+
+  [bar setBounds: NSMakeRect(0, 0, 1920, 1080)];
+  require([label.string isKindOfClass:[NSString class]] && [(NSString *)label.string length] == 0,
+          @"an explicit blank name should hide the Spaces bar title");
+  require(fabs(label.frame.size.width) < 0.5,
+          @"a blank title should collapse the label width");
+  require(fabs(label.superlayer.frame.size.width) < 0.5,
+          @"a blank title should collapse the holder width");
+
+  NSArray *raw = @[@{
+    @"Display Identifier": @"Main",
+    @"Current Space": @{ @"uuid": @"space-uuid-1" },
+    @"Spaces": @[@{ @"uuid": @"space-uuid-1", @"type": @0 }]
+  }];
+  NSArray<Monitor *> *blankMonitors = parseMonitorsFromRaw(@{ @"space-uuid-1": @"" }, raw);
+  require([blankMonitors[0].spaces[0][@"named"] boolValue],
+          @"an explicit empty string must parse as named");
+  require([blankMonitors[0].spaces[0][@"name"] isEqual:@""],
+          @"an explicit empty string must keep its blank name");
+  require(SRDesktopNumberHasName(blankMonitors, blankMonitors[0], 1),
+          @"an explicit blank name still counts as a named desktop");
+
+  NSArray<Monitor *> *unnamedMonitors = parseMonitorsFromRaw(@{}, raw);
+  require(![unnamedMonitors[0].spaces[0][@"named"] boolValue],
+          @"a missing name must parse as unnamed");
+}
+
 static void testLayoutSublayersPublishesSpacesBarNames(void) {
   CATextLayer *label = nil;
   CALayer *bar = buildSpacesBar(&label);
@@ -295,6 +328,7 @@ static void testDesktopNumbering(void) {
 int main(void) {
   @autoreleasepool {
     testSetBoundsPublishesSpacesBarNames();
+    testBlankNameHidesTitleAndDistinguishesAbsence();
     testLayoutSublayersPublishesSpacesBarNames();
     testReSwizzlingSameSourceIsIdempotent();
     testNotifyRefreshesVisibleLabels();

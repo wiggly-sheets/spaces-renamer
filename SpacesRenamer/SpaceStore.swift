@@ -91,7 +91,7 @@ final class SpaceStore {
   func refresh(
     for namingMode: NamingMode = .manual,
     showDuplicateApplications: Bool = false,
-    showEmptySpaces: Bool = false,
+    emptySpaceStyle: EmptySpaceStyle = .desktop,
     completion: (() -> Void)? = nil
   ) {
     refreshGeneration += 1
@@ -105,14 +105,14 @@ final class SpaceStore {
       return
     }
 
-    if namingMode == .manual {
+    if namingMode == .manual && emptySpaceStyle == .desktop {
       apply(monitors: monitors, yabaiData: nil)
       completion?()
       return
     }
 
     refreshTask = Task { @MainActor [weak self] in
-      let needWindows = namingMode == .applications || showEmptySpaces
+      let needWindows = namingMode == .applications || emptySpaceStyle != .desktop
       let yabaiData = await Task.detached(priority: .userInitiated) {
         Self.namingDataFromYabai(
           includeApplications: namingMode == .applications,

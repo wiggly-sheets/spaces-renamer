@@ -4,6 +4,7 @@
 // dictionary carries:
 //   selected  (uuid == the display's Current Space uuid)
 //   name      (the custom name, empty when absent)
+//   named     (a name entry exists, even when its string is empty)
 //   type      (0 desktop, 4 full-screen; old plists may lack it, default 0)
 @interface Monitor : NSObject
 @property (nonatomic, strong) NSString *displayUUID;

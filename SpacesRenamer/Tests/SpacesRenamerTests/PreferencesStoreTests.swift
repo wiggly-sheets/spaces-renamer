@@ -51,10 +51,65 @@ final class PreferencesStoreTests: XCTestCase {
     XCTAssertTrue(store.showMenuBarIcon)
     XCTAssertEqual(store.menuBarDisplayMode, .icon)
     XCTAssertFalse(store.showDuplicateApplications)
-    XCTAssertFalse(store.showEmptySpaces)
+    XCTAssertEqual(store.emptySpaceStyle, .desktop)
     XCTAssertTrue(store.showSpaceChangeHUD)
     XCTAssertFalse(store.automaticInjectionEnabled)
     XCTAssertNil(store.injectionConsentGranted)
+  }
+
+  func testLegacyShowEmptySpacesMapsToEmptyStyle() throws {
+    try writePreferences("""
+    {
+      "profiles": [
+        {"id": "11111111-1111-1111-1111-111111111111", "name": "Work", "names": {}}
+      ],
+      "activeProfileID": "11111111-1111-1111-1111-111111111111",
+      "showEmptySpaces": true,
+      "hotkey": {"keyCode": 15, "command": false, "option": true, "control": true, "shift": false}
+    }
+    """)
+
+    let store = makeStore()
+    for mode in NamingMode.allCases {
+      XCTAssertEqual(store.emptySpaceStyle(for: mode), .empty)
+    }
+  }
+
+  func testLegacyGlobalEmptySpaceStyleSeedsAllModes() throws {
+    try writePreferences("""
+    {
+      "profiles": [
+        {"id": "11111111-1111-1111-1111-111111111111", "name": "Work", "names": {}}
+      ],
+      "activeProfileID": "11111111-1111-1111-1111-111111111111",
+      "emptySpaceStyle": "blank",
+      "hotkey": {"keyCode": 15, "command": false, "option": true, "control": true, "shift": false}
+    }
+    """)
+
+    let store = makeStore()
+    for mode in NamingMode.allCases {
+      XCTAssertEqual(store.emptySpaceStyle(for: mode), .blank)
+    }
+  }
+
+  func testPerModeEmptySpaceStylesOverrideLegacyGlobal() throws {
+    try writePreferences("""
+    {
+      "profiles": [
+        {"id": "11111111-1111-1111-1111-111111111111", "name": "Work", "names": {}}
+      ],
+      "activeProfileID": "11111111-1111-1111-1111-111111111111",
+      "emptySpaceStyle": "blank",
+      "emptySpaceStyles": {"manual": "desktop", "applications": "empty"},
+      "hotkey": {"keyCode": 15, "command": false, "option": true, "control": true, "shift": false}
+    }
+    """)
+
+    let store = makeStore()
+    XCTAssertEqual(store.emptySpaceStyle(for: .manual), .desktop)
+    XCTAssertEqual(store.emptySpaceStyle(for: .applications), .empty)
+    XCTAssertEqual(store.emptySpaceStyle(for: .yabaiLabels), .blank)
   }
 
   func testMissingAutomaticNamingDefaultsToManualMode() throws {
@@ -145,7 +200,9 @@ final class PreferencesStoreTests: XCTestCase {
     first.setShowMenuBarIcon(false)
     first.setMenuBarDisplayMode(.spaceNumberAndName)
     first.setShowDuplicateApplications(true)
-    first.setShowEmptySpaces(true)
+    first.setEmptySpaceStyle(.blank, for: .manual)
+    first.setEmptySpaceStyle(.empty, for: .applications)
+    first.setEmptySpaceStyle(.desktop, for: .yabaiLabels)
     first.setShowSpaceChangeHUD(false)
     first.updateHotkey(HotkeyPreference(keyCode: 3, command: true, option: false, control: false, shift: true))
 
@@ -156,7 +213,10 @@ final class PreferencesStoreTests: XCTestCase {
     XCTAssertFalse(second.showMenuBarIcon)
     XCTAssertEqual(second.menuBarDisplayMode, .spaceNumberAndName)
     XCTAssertTrue(second.showDuplicateApplications)
-    XCTAssertTrue(second.showEmptySpaces)
+    XCTAssertEqual(second.emptySpaceStyle(for: .manual), .blank)
+    XCTAssertEqual(second.emptySpaceStyle(for: .applications), .empty)
+    XCTAssertEqual(second.emptySpaceStyle(for: .yabaiLabels), .desktop)
+    XCTAssertEqual(second.emptySpaceStyle, .empty)
     XCTAssertFalse(second.showSpaceChangeHUD)
     XCTAssertEqual(second.hotkey, HotkeyPreference(keyCode: 3, command: true, option: false, control: false, shift: true))
     XCTAssertEqual(second.name(for: "space-a"), "Code")
@@ -307,5 +367,85 @@ final class PreferencesStoreTests: XCTestCase {
     store.setName("Code", for: "space-a")
 
     XCTAssertNil(UserDefaults(suiteName: domain)?.dictionary(forKey: Paths.namesKey))
+  }
+
+  func testGeneratedBlankNamePublishesAndLookupKeepsIt() throws {
+    let domain = "SpacesRenamerTests-\(UUID().uuidString)"
+    defer { UserDefaults().removePersistentDomain(forName: domain) }
+    let store = PreferencesStore(
+      fileURL: storeURL,
+      publishesToDockDomain: true,
+      dockDomain: domain
+    )
+    store.setNamingMode(.yabaiLabels)
+    store.setEmptySpaceStyle(.blank, for: .yabaiLabels)
+
+    let snapshot = [DisplaySpaces(
+      id: "display-1",
+      name: "Spaces",
+      spaces: [ManagedSpace(
+        id: "space-a",
+        managedID: 1,
+        index: 1,
+        isCurrent: true,
+        appNames: [],
+        yabaiLabel: nil,
+        hasWindows: false
+      )]
+    )]
+    store.applyGeneratedNames(from: snapshot)
+
+    XCTAssertEqual(store.name(for: "space-a"), "")
+    XCTAssertTrue(store.hasGeneratedName(for: "space-a"))
+    let published = UserDefaults(suiteName: domain)?.dictionary(forKey: Paths.namesKey)
+    XCTAssertEqual(published?["space-a"] as? String, "")
+    XCTAssertNotNil(published?["space-a"])
+  }
+
+  func testManualEmptySpaceUsesItsStyleAndProfileNameWins() throws {
+    let domain = "SpacesRenamerTests-\(UUID().uuidString)"
+    defer { UserDefaults().removePersistentDomain(forName: domain) }
+    let store = PreferencesStore(
+      fileURL: storeURL,
+      publishesToDockDomain: true,
+      dockDomain: domain
+    )
+    store.setName("Code", for: "space-b")
+    store.setEmptySpaceStyle(.blank, for: .manual)
+
+    let snapshot = [DisplaySpaces(
+      id: "display-1",
+      name: "Spaces",
+      spaces: [
+        ManagedSpace(
+          id: "space-a",
+          managedID: 1,
+          index: 1,
+          isCurrent: true,
+          appNames: [],
+          yabaiLabel: nil,
+          hasWindows: false
+        ),
+        ManagedSpace(
+          id: "space-b",
+          managedID: 2,
+          index: 2,
+          isCurrent: false,
+          appNames: [],
+          yabaiLabel: nil,
+          hasWindows: false
+        ),
+      ]
+    )]
+    store.applyGeneratedNames(from: snapshot)
+
+    XCTAssertEqual(store.name(for: "space-a"), "")
+    XCTAssertTrue(store.hasGeneratedName(for: "space-a"))
+    XCTAssertEqual(store.name(for: "space-b"), "Code")
+    XCTAssertFalse(store.hasGeneratedName(for: "space-b"))
+    let published = UserDefaults(suiteName: domain)?.dictionary(forKey: Paths.namesKey)
+    XCTAssertNotNil(published?["space-a"])
+    XCTAssertEqual(published?["space-a"] as? String, "")
+    XCTAssertEqual(published?["space-b"] as? String, "Code")
   }
 }

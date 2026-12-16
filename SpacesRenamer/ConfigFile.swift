@@ -15,12 +15,18 @@ final class ConfigFile: ObservableObject {
   private var watcher: ReplacingFileWatcher?
   private let preferences: PreferencesStore
 
+  private static let emptySpaceStyleKeys: [String: NamingMode] = [
+    "empty_space_style_manual": .manual,
+    "empty_space_style_applications": .applications,
+    "empty_space_style_yabai_labels": .yabaiLabels,
+  ]
+
   private struct ParsedSettings {
     var namingMode: NamingMode?
     var showMenuBarIcon: Bool?
     var menuBarDisplayMode: MenuBarDisplayMode?
     var showDuplicateApplications: Bool?
-    var showEmptySpaces: Bool?
+    var emptySpaceStyles: [NamingMode: EmptySpaceStyle] = [:]
     var hotkey: HotkeyPreference?
     var loginItemEnabled: Bool?
     var activeProfileID: UUID?
@@ -56,7 +62,7 @@ final class ConfigFile: ObservableObject {
         showMenuBarIcon: settings.showMenuBarIcon,
         menuBarDisplayMode: settings.menuBarDisplayMode,
         showDuplicateApplications: settings.showDuplicateApplications,
-        showEmptySpaces: settings.showEmptySpaces,
+        emptySpaceStyles: settings.emptySpaceStyles,
         hotkey: settings.hotkey,
         activeProfileID: settings.activeProfileID,
         namesByProfileID: namesByProfileID
@@ -78,6 +84,8 @@ final class ConfigFile: ObservableObject {
     var result = ParsedSettings()
     var hotkey = preferences.hotkey
     var hasHotkeySetting = false
+    var legacyGlobalStyle: EmptySpaceStyle?
+    var legacyShowEmptySpaces: Bool?
 
     for (key, value) in settings {
       switch key {
@@ -93,8 +101,12 @@ final class ConfigFile: ObservableObject {
         }
       case "show_duplicate_apps":
         result.showDuplicateApplications = value.boolValue
+      case "empty_space_style":
+        if let s = value.stringValue, let style = EmptySpaceStyle(rawValue: s) {
+          legacyGlobalStyle = style
+        }
       case "show_empty_spaces":
-        result.showEmptySpaces = value.boolValue
+        legacyShowEmptySpaces = value.boolValue
       case "hotkey_key":
         if let i = value.intValue {
           do {
@@ -120,7 +132,18 @@ final class ConfigFile: ObservableObject {
           result.activeProfileID = uuid
         }
       default:
-        break
+        if let mode = Self.emptySpaceStyleKeys[key],
+           let s = value.stringValue,
+           let style = EmptySpaceStyle(rawValue: s) {
+          result.emptySpaceStyles[mode] = style
+        }
+      }
+    }
+    let fallbackStyle: EmptySpaceStyle? = legacyGlobalStyle
+      ?? legacyShowEmptySpaces.map { $0 ? EmptySpaceStyle.empty : EmptySpaceStyle.desktop }
+    if let fallbackStyle {
+      for mode in NamingMode.allCases where result.emptySpaceStyles[mode] == nil {
+        result.emptySpaceStyles[mode] = fallbackStyle
       }
     }
     if hasHotkeySetting { result.hotkey = hotkey }
@@ -171,7 +194,10 @@ final class ConfigFile: ObservableObject {
     # show_menu_bar = true
     # menu_bar_display = "icon"
     # show_duplicate_apps = false
-    # show_empty_spaces = false
+    # empty_space_style = "desktop" # fallback: desktop, empty, or blank
+    # empty_space_style_manual = "desktop"
+    # empty_space_style_applications = "desktop"
+    # empty_space_style_yabai_labels = "desktop"
     # hotkey_key = 15
     # hotkey_ctrl = true
     # hotkey_opt = true

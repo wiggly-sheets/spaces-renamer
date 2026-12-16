@@ -4,7 +4,7 @@
 
 ### Added
 
-- An opt-in setting names empty Spaces "Empty" in the generated naming modes instead of showing "Desktop N". It is also available as `show_empty_spaces` in the config file.
+- Empty Spaces can show the native "Desktop N", "Empty", or a blank title. Each naming mode stores its own choice, defaulting to the native title. The config file accepts `empty_space_style` as a fallback plus `empty_space_style_manual`, `empty_space_style_applications`, and `empty_space_style_yabai_labels` (`desktop`, `empty`, or `blank`); legacy `show_empty_spaces` remains supported.
 - Desktop numbers now map correctly across multiple displays, and visible Space labels refresh when names change without switching Spaces.
 - Settings now use native grouped forms, remember the last section, name the window after the section, and expose the standard Settings item (Cmd-,). The menu-bar popover and Space cards no longer layer Liquid Glass over system glass or content.
 - Deleting a profile now offers Undo, restoring the profile, its Space names, its position, and its active state.
